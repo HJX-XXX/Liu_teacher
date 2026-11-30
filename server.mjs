@@ -18,6 +18,7 @@ const find = db.prepare('SELECT image FROM photos WHERE id=?');
 const receipt = db.prepare('SELECT grp, task FROM photos WHERE id=?');
 const list = db.prepare('SELECT id, grp AS "group", task, created FROM photos ORDER BY created DESC, rowid DESC');
 const tasks = {
+  'bromine-flowchart': '苦卤提溴 · 流程箭头图',
   'iodine-prep': '浸取液准备 · 方程式与答案', 'iodine-oxidants': '三种氧化剂 · 方程式表格',
   'iodine-equation': '碘离子氧化 · 离子方程式', 'iodine-extraction': '碘的提取 · 实验记录',
   'bromine-acid': '苦卤酸化 · 离子方程式', 'bromine-oxidation': '溴离子氧化 · 离子方程式',

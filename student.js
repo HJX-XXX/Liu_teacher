@@ -1,6 +1,9 @@
 'use strict';
 
-const apiBase = document.querySelector('meta[name="workshop-api"]').content.replace(/\/$/, '');
+// Pages hosts the static student page; the classroom server serves its own API.
+const apiBase = location.hostname.endsWith('.github.io')
+  ? document.querySelector('meta[name="workshop-api"]').content.replace(/\/$/, '')
+  : '';
 const groupKey = 'liu-workshop-group';
 const picker = document.querySelector('#group-number');
 const dialog = document.querySelector('#group-dialog');
@@ -48,6 +51,17 @@ document.querySelectorAll('.upl').forEach(box => {
   const input = box.querySelector('input');
   const choose = box.querySelector('.upl-btn');
   const preview = box.querySelector('.upl-preview');
+  const discard = document.createElement('button');
+  discard.type = 'button';
+  discard.className = 'upl-del';
+  discard.textContent = '移除预览';
+  discard.onclick = () => {
+    URL.revokeObjectURL(url);
+    url = '';
+    preview.replaceChildren();
+    send.hidden = true;
+    status.textContent = '';
+  };
   const send = document.createElement('button');
   const status = document.createElement('p');
   send.type = 'button';
@@ -68,16 +82,24 @@ document.querySelectorAll('.upl').forEach(box => {
     img.src = url;
     const item = document.createElement('div');
     item.className = 'upl-item';
-    item.append(img);
+    item.append(img, discard);
     preview.replaceChildren(item);
     submissionId = '';
     input.value = '';
     send.hidden = false;
     status.textContent = '请确认照片清晰后提交，也可以重新拍摄。';
+    const model = document.getElementById(box.dataset.reveal);
+    if (model && model.style.display === 'none') {
+      model.style.display = '';
+      document.getElementById(model.id + 'Hint').hidden = true;
+      const frame = model.querySelector('iframe[data-src]');
+      frame.src = frame.dataset.src;
+      model.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
   send.onclick = async () => {
     if (!group) { dialog.showModal(); return; }
-    send.disabled = choose.disabled = true;
+    send.disabled = choose.disabled = discard.disabled = true;
     const submittedGroup = group;
     status.textContent = '正在提交…';
     try {
@@ -95,6 +117,6 @@ document.querySelectorAll('.upl').forEach(box => {
       send.hidden = true;
     } catch (err) {
       status.textContent = '未确认提交成功。请检查网络后重试，或重新选择照片。';
-    } finally { send.disabled = choose.disabled = false; }
+    } finally { send.disabled = choose.disabled = discard.disabled = false; }
   };
 });

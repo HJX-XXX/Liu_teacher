@@ -86,6 +86,19 @@ body{
   border-radius:999px;padding:3px 13px;font-size:12.5px;font-weight:700;margin:2px 0 12px
 }
 .task-label::before{content:"◈ ";opacity:.7}
+.datacard{
+  background:#fdf6e9;border:1.5px solid #e8d5ae;border-radius:12px;
+  padding:14px 18px;margin:14px 0;font-size:14px;line-height:2
+}
+.lock-hint{
+  background:rgba(20,40,80,.05);border:1.5px dashed rgba(20,40,80,.22);
+  border-radius:14px;padding:20px;text-align:center;color:var(--mut);
+  font-size:13px;font-weight:700;margin:16px 0
+}
+.datacard .dc-tag{
+  display:inline-block;background:#b45309;color:#fff;border-radius:6px;
+  padding:2px 11px;font-size:12px;font-weight:800;margin-bottom:8px;letter-spacing:2px
+}
 .tag-line{
   display:inline-block;background:rgba(47,124,246,.1);color:var(--blue2);
   border-radius:999px;padding:2px 11px;font-size:11px;font-weight:700;
@@ -109,6 +122,12 @@ td{padding:8px 11px;border-bottom:1px solid var(--line);color:#22314d}
 tr:last-child td{border-bottom:0}
 tr:nth-child(even) td{background:rgba(240,244,250,.55)}
 td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
+.exp-sel{
+  width:100%;min-width:86px;border:1.5px solid rgba(47,124,246,.32);border-radius:8px;
+  padding:7px 8px;font-size:12.5px;font-family:inherit;color:var(--ink);
+  background:#fff;outline:none;cursor:pointer
+}
+.exp-sel:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,124,246,.13)}
 
 /* ===== 要点卡 ===== */
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
@@ -460,8 +479,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <div class="cards">
       <div class="c"><div class="k">委托一 · 海带加工厂</div><div class="v">从海带灰浸取液中提取碘单质，总结可复用的方法模型</div></div>
       <div class="c"><div class="k">委托二 · 海水化工厂</div><div class="v">为苦卤提溴设计工艺，选定关键条件，3D 模型验证</div></div>
-      <div class="c"><div class="k">海带含碘</div><div class="v">干海带 0.3% ～ 0.5%，比海水富集十几万倍</div></div>
-      <div class="c"><div class="k">海水含溴</div><div class="v">约 65 mg/L；苦卤中约 2 g/L，富集几十倍</div></div>
     </div>
     <div class="btn-row">
       <button class="btn orange" data-view="m1a">进入委托一 →</button>
@@ -620,62 +637,23 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
           <tr><th style="width:5%">序</th><th style="width:22%">氧化剂</th><th style="width:22%">出现蓝色用时</th><th style="width:22%">蓝色稳定性</th><th style="width:29%">离子方程式</th></tr>
         </thead>
         <tbody>
-          <tr><td class="num">1</td><td>10% H₂O₂</td><td>（实测记录）</td><td>（实测记录）</td><td>（学习单上书写）</td></tr>
-          <tr><td class="num">2</td><td>新制氯水</td><td>（实测记录）</td><td>（实测记录）</td><td>（学习单上书写）</td></tr>
-          <tr><td class="num">3</td><td>0.005 mol/L KMnO₄</td><td>（实测记录）</td><td>（实测记录）</td><td>（学习单上书写）</td></tr>
+          <tr><td class="num">1</td><td>10% H₂O₂</td>
+            <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
+            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
+            <td>（学习单上书写）</td></tr>
+          <tr><td class="num">2</td><td>新制氯水</td>
+            <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
+            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
+            <td>（学习单上书写）</td></tr>
+          <tr><td class="num">3</td><td>0.005 mol/L KMnO₄</td>
+            <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
+            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
+            <td><b>-</b>（实验模块不用填写）</td></tr>
         </tbody>
       </table>
     </div>
 
-    <!-- 微观：电子转移 -->
-    <div class="micro">
-      <svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：Cl₂ 把 I⁻ 氧化成 I₂ —— 电子从 I⁻ 转移到 Cl₂</text>
-        <!-- 左侧反应物 -->
-        <circle cx="130" cy="80" r="17" fill="#8fd14f" stroke="#4d7c0f" stroke-width="1.6"/>
-        <text x="130" y="85" text-anchor="middle" font-size="12" fill="#13203a" font-weight="700">Cl</text>
-        <circle cx="166" cy="80" r="17" fill="#8fd14f" stroke="#4d7c0f" stroke-width="1.6"/>
-        <text x="166" y="85" text-anchor="middle" font-size="12" fill="#13203a" font-weight="700">Cl</text>
-        <text x="148" y="122" text-anchor="middle" font-size="12" fill="#0c7a56" font-weight="700">Cl₂</text>
-        <text x="148" y="142" text-anchor="middle" font-size="11" fill="#5d6b82">得到 2e⁻</text>
-        <text x="148" y="52" text-anchor="middle" font-size="12" fill="#0c7a56" font-weight="700">氧化剂</text>
-
-        <circle cx="252" cy="80" r="15" fill="#c2410c" stroke="#8a3c14" stroke-width="1.5"/>
-        <text x="252" y="85" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">I⁻</text>
-        <circle cx="292" cy="80" r="15" fill="#c2410c" stroke="#8a3c14" stroke-width="1.5"/>
-        <text x="292" y="85" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">I⁻</text>
-        <text x="272" y="122" text-anchor="middle" font-size="12" fill="#b45309" font-weight="700">2I⁻</text>
-        <text x="272" y="142" text-anchor="middle" font-size="11" fill="#5d6b82">失去 2e⁻</text>
-        <text x="272" y="52" text-anchor="middle" font-size="12" fill="#b45309" font-weight="700">还原剂</text>
-
-        <!-- 电子转移箭头 -->
-        <path d="M322 80 q28-30 56 0" stroke="#e5484d" stroke-width="2.2" fill="none" marker-end="url(#ar3)"/>
-        <text x="350" y="46" text-anchor="middle" font-size="11" fill="#e5484d" font-weight="700">2e⁻</text>
-
-        <!-- 右侧产物 -->
-        <circle cx="450" cy="80" r="17" fill="#8fd14f" stroke="#4d7c0f" stroke-width="1.6"/>
-        <text x="450" y="85" text-anchor="middle" font-size="11" fill="#13203a" font-weight="700">Cl⁻</text>
-        <circle cx="486" cy="80" r="17" fill="#8fd14f" stroke="#4d7c0f" stroke-width="1.6"/>
-        <text x="486" y="85" text-anchor="middle" font-size="11" fill="#13203a" font-weight="700">Cl⁻</text>
-        <text x="468" y="122" text-anchor="middle" font-size="12" fill="#0c7a56" font-weight="700">2Cl⁻</text>
-
-        <circle cx="566" cy="72" r="17" fill="#c2410c" stroke="#8a3c14" stroke-width="1.6"/>
-        <text x="566" y="77" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">I</text>
-        <circle cx="600" cy="88" r="17" fill="#c2410c" stroke="#8a3c14" stroke-width="1.6"/>
-        <text x="600" y="93" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">I</text>
-        <text x="584" y="130" text-anchor="middle" font-size="12" fill="#b45309" font-weight="700">I₂</text>
-        <text x="584" y="150" text-anchor="middle" font-size="11" fill="#5d6b82">淀粉变蓝</text>
-
-        <text x="340" y="188" text-anchor="middle" font-size="11.5" fill="#5d6b82">每个 Cl₂ 得到 2e⁻，每 2 个 I⁻ 共失去 2e⁻ 生成 1 个 I₂</text>
-        <defs>
-          <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-            <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#e5484d"/>
-          </marker>
-        </defs>
-      </svg>
-      <div class="cap">写出对应的离子方程式后拍照上传（三种氧化剂各一个）</div>
-    </div>
-
+    
     <div class="upl" data-task="iodine-oxidants">
       <div class="prompt">
         请在学习单的表格中写出三种氧化剂的离子方程式，写完后把表格拍照上传。
@@ -700,12 +678,26 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="upl-preview"></div>
     </div>
 
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:26%">氧化剂</th><th style="width:26%">相对价格</th><th style="width:48%">说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Cl₂（氯水）</b></td><td class="num" style="color:#0c7a56">便宜</td><td>工厂<b>靠海</b>、又<b>靠近氯碱工厂</b>，氯气可就近供应，运输与原料成本都低</td></tr>
+          <tr><td><b>10% H₂O₂</b></td><td class="num" style="color:#c2410c">中等</td><td>还原产物是水，清洁无污染，但价格高于氯气</td></tr>
+          <tr><td><b>KMnO₄</b></td><td class="num" style="color:#b91c1c">贵</td><td>氧化性过强，会把 I⁻ 过度氧化到 IO₃⁻，且成本高，不适合工业规模使用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="cards">
       <div class="c"><div class="k">从氧化效果看</div><div class="v">强氧化剂反应快，但可能过度氧化到 IO₃⁻</div></div>
       <div class="c"><div class="k">从工厂成本看</div><div class="v">氯气来源广、成本低，工业常用</div></div>
       <div class="c"><div class="k">H₂O₂ 的优点</div><div class="v">还原产物是水，清洁无污染</div></div>
       <div class="c"><div class="k">工业选择</div><div class="v">综合效果与成本 → 选 Cl₂</div></div>
     </div>
+
   </div>
 
   <div class="stepnav">
@@ -730,57 +722,62 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       静置分层后用分液漏斗<span class="hl g">分液</span>，下层即碘的 CCl₄ 溶液。
     </p>
 
-    <!-- 微观：萃取 -->
+    <!-- 微观：萃取（试管） -->
     <div class="micro">
-      <svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：萃取 —— I₂ 从水层进入 CCl₄ 层</text>
-        <!-- 分液漏斗 -->
-        <path d="M262 44 h156 l-30 46 v78 q0 14 -14 14 h-68 q-14 0 -14 -14 v-78 z" fill="#eef4fb" stroke="#7ea8d8" stroke-width="1.6"/>
+      <svg viewBox="0 0 680 235" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：萃取 —— 在试管中振荡，I₂ 从水层进入 CCl₄ 层</text>
+        <!-- 试管 -->
+        <path d="M242 52 L242 172 Q242 208 292 208 Q342 208 342 172 L342 52"
+              fill="#f8fafd" stroke="#7ea8d8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M232 52 L352 52" stroke="#7ea8d8" stroke-width="4" stroke-linecap="round"/>
         <!-- 上层：水 -->
-        <rect x="272" y="58" width="136" height="34" fill="#93b8f8" opacity=".6"/>
+        <path d="M242 66 L242 120 L342 120 L342 66 Z" fill="#93b8f8" opacity=".55"/>
         <!-- 下层：CCl4 -->
-        <path d="M272 96 h136 v28 q0 8 -8 8 h-120 q-8 0 -8 -8 z" fill="#c2410c" opacity=".45"/>
-        <path d="M318 132 h44 l-14 34 h-16 z" fill="#c2410c" opacity=".45"/>
-        <!-- I₂ 分子 -->
-        <circle cx="298" cy="72" r="10" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
-        <text x="298" y="76" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
-        <circle cx="382" cy="74" r="10" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
-        <text x="382" y="78" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
-        <circle cx="312" cy="112" r="10" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
-        <text x="312" y="116" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
-        <circle cx="366" cy="114" r="10" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
-        <text x="366" y="118" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
+        <path d="M242 120 L242 172 Q242 208 292 208 Q342 208 342 172 L342 120 Z" fill="#c2410c" opacity=".42"/>
+        <!-- I2 分子 -->
+        <circle cx="268" cy="88" r="11" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
+        <text x="268" y="92" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
+        <circle cx="318" cy="94" r="11" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
+        <text x="318" y="98" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
+        <circle cx="272" cy="156" r="11" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
+        <text x="272" y="160" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
+        <circle cx="318" cy="168" r="11" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
+        <text x="318" y="172" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">I₂</text>
         <!-- 迁移箭头 -->
-        <path d="M340 84 v14" stroke="#5b21b6" stroke-width="2" marker-end="url(#ar4)"/>
-        <!-- 标签 -->
-        <text x="452" y="72" font-size="12" fill="#1e40af" font-weight="700">上层：水（浅色）</text>
-        <text x="452" y="94" font-size="11" fill="#5d6b82">I₂ 在水中溶解度较小</text>
-        <text x="452" y="132" font-size="12" fill="#c2410c" font-weight="700">下层：CCl₄（橙红色）</text>
-        <text x="452" y="154" font-size="11" fill="#5d6b82">I₂ 在 CCl₄ 中溶解度更大</text>
-        <text x="452" y="182" font-size="11" fill="#5d6b82">萃取剂要求：与水不互溶、</text>
-        <text x="452" y="202" font-size="11" fill="#5d6b82">溶质在其中溶解度更大</text>
+        <path d="M292 104 v18" stroke="#5b21b6" stroke-width="2.4" marker-end="url(#arT)"/>
+        <!-- 右侧说明 -->
+        <text x="420" y="80" font-size="12.5" fill="#1e40af" font-weight="700">上层：水（浅色）</text>
+        <text x="420" y="102" font-size="11" fill="#5d6b82">I₂ 在水中溶解度较小</text>
+        <text x="420" y="138" font-size="12.5" fill="#c2410c" font-weight="700">下层：CCl₄（橙红色）</text>
+        <text x="420" y="160" font-size="11" fill="#5d6b82">I₂ 在 CCl₄ 中溶解度更大</text>
+        <text x="420" y="190" font-size="11" fill="#5d6b82">操作：加 CCl₄ → 振荡 → 静置分层</text>
+        <text x="420" y="212" font-size="11" fill="#5d6b82">萃取剂要求：与水不互溶、溶质在其中溶解度更大</text>
         <defs>
-          <marker id="ar4" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <marker id="arT" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
             <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#5b21b6"/>
           </marker>
         </defs>
       </svg>
-      <div class="cap">振荡 → 静置 → 分液：I₂ 转移至 CCl₄ 层，实现从稀溶液中的"提取"</div>
+      <div class="cap">试管中振荡 → 静置分层：I₂ 转移至 CCl₄ 层，实现从稀溶液中的"提取"</div>
     </div>
 
     <div class="okbox">
       <div class="t">进 阶 思 考</div>
-      如何分离碘的 CCl₄ 溶液，分别得到碘和 CCl₄？
-      <b>减压蒸馏</b>（10–15 mmHg、30 °C）｜改用<b>低沸点萃取剂</b>（如乙醚，34.6 °C）｜<b>反萃取</b>（用碱液把 I₂ 转回水层再酸化析出）。
+      如何分离碘的 CCl₄ 溶液，分别得到碘和 CCl₄？三种思路：
     </div>
-
-    <div class="upl" data-task="iodine-extraction">
-      <div class="prompt">
-        请在学习单上记录：① 加入 CCl₄ 振荡后的现象 ② 你选择的碘与 CCl₄ 分离方案及理由，写完拍照上传。
+    <div class="cards" style="grid-template-columns:1fr">
+      <div class="c">
+        <div class="k">方法一 · 减压蒸馏</div>
+        <div class="v">降低压强（10–15 mmHg），CCl₄（常压沸点 76.8 °C）在约 30 °C 就能蒸出，碘受热损失小；冷凝后的 CCl₄ 可回收循环使用。</div>
       </div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传实验记录</button>
-      <div class="upl-preview"></div>
+      <div class="c">
+        <div class="k">方法二 · 改用低沸点萃取剂</div>
+        <div class="v">如乙醚（沸点 34.6 °C）：萃取剂沸点越低，蒸馏分离所需的温度越低、越节能，也更安全。</div>
+      </div>
+      <div class="c">
+        <div class="k">方法三 · 反萃取</div>
+        <div class="v">用碱液把 I₂ 转回水层（生成 I⁻ 与 IO₃⁻），分液后保留水层，再加酸酸化，I₂ 重新析出；有机溶剂可反复套用。</div>
+      </div>
     </div>
 
     <h3 style="margin:18px 0 6px;font-size:17px">方法建模 · 可复用的三步</h3>
@@ -814,25 +811,44 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 <!-- ================= 提溴 ================= -->
 <section class="mod" id="m2">
   <div class="subnav">
-    <button class="subbtn on" data-view="m2a"><span class="n">1</span>酸化与条件</button>
-    <button class="subbtn" data-view="m2b"><span class="n">2</span>氧化与富集</button>
-    <button class="subbtn" data-view="m2c"><span class="n">3</span>产品与储存</button>
+    <button class="subbtn on" data-view="m2a"><span class="n">1</span>流程设计</button>
+    <button class="subbtn" data-view="m2b"><span class="n">2</span>酸化与条件</button>
+    <button class="subbtn" data-view="m2c"><span class="n">3</span>氧化与富集</button>
+    <button class="subbtn" data-view="m2d"><span class="n">4</span>产品与储存</button>
   </div>
+
   <div class="submod on" id="m2a">
   <div class="card">
     <div class="tag-line">委托二 · 海水化工厂</div>
     <div class="qhead">
-      <div class="qno">4</div>
-      <h2>苦卤提溴，酸化这一步如何控制？</h2>
+      <div class="qno">1</div>
+      <h2>若由你从苦卤提溴，怎么设计流程？</h2>
     </div>
-    <div class="task-label">探究任务 · 原料认识与酸化条件</div>
+    <div class="task-label">探究任务 · 读懂资料卡，画出流程箭头图</div>
 
-    <div class="model3d">
+    <div class="datacard">
+      <div class="dc-tag">资料卡一</div>
+      海水中 Br⁻ 的浓度约 <b>65 mg/L</b>——1 吨海水中仅含溴约 <b>65 g</b>。海水晒盐后得到的<b>苦卤</b>，Br⁻ 浓度约 <b>2 g/L</b>，比海水高几十倍。溴（Br₂）是<b>深红棕色液体</b>，沸点 <b>58.8 °C</b>，常温下<b>易挥发</b>；溶解在水中的溴可以被<b>热空气带出</b>。
+    </div>
+
+    <p>若由你从苦卤提溴，<b>画出流程箭头图</b>（用<b>浓缩、氧化、提取</b>的思路）。先在学习单上画，再拍照上传。</p>
+
+    <div class="upl" data-task="bromine-flowchart" data-reveal="flow3d">
+      <div class="prompt">请在学习单上画出流程箭头图（用浓缩、氧化、提取的思路），写完拍照上传。</div>
+      <input type="file" accept="image/*" capture="environment" hidden>
+      <button class="upl-btn" type="button">📷 拍照 / 上传流程图</button>
+      <div class="upl-preview"></div>
+    </div>
+  </div>
+
+    <div class="lock-hint" id="flow3dHint">🔒 先在上面完成流程图的拍照上传，这里会解锁 3D 工厂全景</div>
+
+    <div class="model3d" id="flow3d" style="display:none">
       <div class="mhead">
         <span class="mtag">3D 全景</span>
         <span class="mname">提溴工厂全景 —— 拖动旋转 · 滚轮缩放</span>
       </div>
-      <iframe data-src="3d-embed.html?run=1" loading="lazy" title="3D 提溴工厂全景"></iframe>
+      <iframe data-src="3d-embed.html?run=1" data-defer loading="lazy" title="3D 提溴工厂全景"></iframe>
       <div class="mfoot">
         全厂按工艺顺序：取水泵房（海水含溴 ≈ 65 mg/L）→ 盐田·卤水池（晒盐 → 苦卤）→ 氯化器（Cl₂ + 2Br⁻ = 2Cl⁻ + Br₂）
         → 空气吹出塔（溴易挥发）→ SO₂ 吸收塔（富集溴）→ 氧化器（Cl₂ + 2HBr = 2HCl + Br₂）
@@ -841,25 +857,20 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       </div>
     </div>
 
-    <p>
-      用委托一的模型来看提溴：<b>浓缩</b>——海水晒盐后剩下的<b>苦卤</b>，Br⁻ 浓度约
-      <b>2 g/L</b>，比海水（约 65 mg/L，1 吨海水仅含溴约 65 g）高几十倍。
-      溴单质 Br₂ 是深红棕色液体，沸点仅 <b>58.8 °C</b>，易挥发——这些性质是后面"吹出"的依据。
-      在氧化之前，要先<b>酸化</b>。
-    </p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>原料</th><th>含溴量（约）</th><th>溴的存在形式</th><th>对应"浓缩"环节</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>海水</td><td class="num">65 mg/L</td><td>Br⁻</td><td>—</td></tr>
-          <tr><td>盐田苦卤</td><td class="num">2 g/L</td><td>Br⁻（富集几十倍）</td><td>蒸发浓缩</td></tr>
-          <tr><td>氧化后卤水</td><td class="num">Br₂ 单质</td><td>Br₂</td><td>下一步：氧化</td></tr>
-        </tbody>
-      </table>
+  <div class="stepnav">
+    <button class="btn ghost" data-view="m1c">← 上一环节</button>
+    <div class="sn-mid">提溴 1 / 4</div>
+    <button class="btn" data-view="m2b">继续探究 →</button>
+  </div>
+  </div>
+  <div class="submod" id="m2b">
+  <div class="card">
+    <div class="tag-line">委托二 · 海水化工厂</div>
+    <div class="qhead">
+      <div class="qno">4</div>
+      <h2>苦卤提溴，酸化这一步如何控制？</h2>
     </div>
+    <div class="task-label">探究任务 · 原料认识与酸化条件</div>
 
     <p>
       海水与苦卤呈弱碱性（pH ≈ 8）。在碱性或中性条件下，Cl₂ 和生成的 Br₂ 都会与水反应而消耗。
@@ -978,24 +989,17 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="cap">条件控制的智慧：既要"够酸"来抑制副反应，又不能"过酸"引起腐蚀与过度氧化</div>
     </div>
 
-    <div class="upl" data-task="bromine-acid">
-      <div class="prompt">
-        请在学习单上写出「酸性过强时 Br⁻ 被氧化为 BrO₃⁻」的离子方程式（还原产物为 Cl⁻），写完拍照上传。
-      </div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传离子方程式</button>
-      <div class="upl-preview"></div>
-    </div>
+    
   </div>
 
   <div class="stepnav">
-    <button class="btn ghost" data-view="m1c">← 上一环节</button>
-    <div class="sn-mid">提溴 1 / 3</div>
-    <button class="btn" data-view="m2b">继续探究 →</button>
+    <button class="btn ghost" data-view="m2a">← 上一环节</button>
+    <div class="sn-mid">提溴 2 / 4</div>
+    <button class="btn" data-view="m2c">继续探究 →</button>
   </div>
   </div>
 
-  <div class="submod" id="m2b">
+  <div class="submod" id="m2c">
   <div class="card">
     <div class="tag-line">委托二 · 海水化工厂</div>
     <div class="qhead">
@@ -1010,44 +1014,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       Br⁻ 被氧化为 Br₂，卤水由无色变为淡黄色。
     </p>
 
-    <div class="upl" data-task="bromine-oxidation">
-      <div class="prompt">
-        请在学习单上写出「Cl₂ 氧化 Br⁻」的离子方程式，写完拍照上传。
-      </div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传离子方程式</button>
-      <div class="upl-preview"></div>
-    </div>
-
-    <!-- 微观：还原性比较 -->
-    <div class="micro">
-      <svg viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">离子还原性强弱：I⁻ &gt; Br⁻ &gt; Cl⁻（越容易失去电子，还原性越强）</text>
-        <!-- 三个离子块 -->
-        <rect x="66" y="56" width="150" height="98" rx="12" fill="#fff3e6" stroke="#f0a070" stroke-width="1.5"/>
-        <text x="141" y="92" text-anchor="middle" font-size="26" fill="#c2410c" font-weight="700">I⁻</text>
-        <text x="141" y="122" text-anchor="middle" font-size="11.5" fill="#b45309">最易失电子</text>
-        <text x="141" y="142" text-anchor="middle" font-size="11.5" fill="#b45309" font-weight="700">还原性最强</text>
-        <!-- 箭头 -->
-        <path d="M232 105 h30" stroke="#e5484d" stroke-width="2.2" marker-end="url(#ar7)"/>
-        <rect x="278" y="56" width="150" height="98" rx="12" fill="#fde8e6" stroke="#e5484d" stroke-width="1.5"/>
-        <text x="353" y="92" text-anchor="middle" font-size="26" fill="#b91c1c" font-weight="700">Br⁻</text>
-        <text x="353" y="122" text-anchor="middle" font-size="11.5" fill="#b91c1c">较易失电子</text>
-        <text x="353" y="142" text-anchor="middle" font-size="11.5" fill="#b91c1c" font-weight="700">还原性居中</text>
-        <path d="M444 105 h30" stroke="#e5484d" stroke-width="2.2" marker-end="url(#ar7)"/>
-        <rect x="490" y="56" width="150" height="98" rx="12" fill="#e6f0e8" stroke="#7fd3b0" stroke-width="1.5"/>
-        <text x="565" y="92" text-anchor="middle" font-size="26" fill="#0c7a56" font-weight="700">Cl⁻</text>
-        <text x="565" y="122" text-anchor="middle" font-size="11.5" fill="#0c7a56">难失电子</text>
-        <text x="565" y="142" text-anchor="middle" font-size="11.5" fill="#0c7a56" font-weight="700">还原性最弱</text>
-        <text x="340" y="182" text-anchor="middle" font-size="11" fill="#5d6b82">对应地，Cl₂ 可以把 Br⁻、I⁻ 氧化成单质；而 Cl⁻ 很难被常见氧化剂氧化</text>
-        <defs>
-          <marker id="ar7" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-            <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#e5484d"/>
-          </marker>
-        </defs>
-      </svg>
-      <div class="cap">比较依据：与同种氧化剂（如 Cl₂）反应的难易程度 —— I⁻ 最先被氧化，Cl⁻ 最难</div>
-    </div>
+    
 
     <p>
       氧化后的卤水里 Br₂ 浓度仍然很低，直接蒸馏能耗巨大。工业上用"吹出—吸收—再氧化"三步<b>富集</b>：
@@ -1129,8 +1096,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
         <circle cx="512" cy="94" r="17" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.5"/>
         <text x="512" y="99" text-anchor="middle" font-size="10" fill="#9d174d" font-weight="700">H₂SO₄</text>
         <text x="470" y="146" text-anchor="middle" font-size="11" fill="#5d6b82">HBr 富集于溶液，浓度逐级提高</text>
-        <text x="600" y="80" text-anchor="middle" font-size="11" fill="#c2410c" font-weight="700">再通 Cl₂</text>
-        <text x="600" y="100" text-anchor="middle" font-size="11" fill="#c2410c" font-weight="700">HBr → Br₂</text>
         <defs>
           <marker id="ar9" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
             <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#13203a"/>
@@ -1138,6 +1103,33 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
         </defs>
       </svg>
       <div class="cap">循环吸收使溴浓缩上千倍；随后再通 Cl₂ 把 HBr 重新氧化为 Br₂，便于蒸馏</div>
+    </div>
+
+    <div class="micro">
+      <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：再氧化 —— HBr 变成 Br₂，溴化氢变回溴单质</text>
+        <circle cx="120" cy="86" r="17" fill="#8fd14f" stroke="#4d7c0f" stroke-width="1.5"/>
+        <text x="120" y="91" text-anchor="middle" font-size="10.5" fill="#13203a" font-weight="700">Cl₂</text>
+        <circle cx="188" cy="86" r="17" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+        <text x="188" y="91" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">HBr</text>
+        <circle cx="252" cy="86" r="17" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+        <text x="252" y="91" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">HBr</text>
+        <text x="188" y="132" text-anchor="middle" font-size="11" fill="#5d6b82">反应物</text>
+        <path d="M292 86 h64" stroke="#13203a" stroke-width="2.2" marker-end="url(#arB2)"/>
+        <circle cx="422" cy="72" r="17" fill="#d9f2e3" stroke="#7fd3b0" stroke-width="1.5"/>
+        <text x="422" y="77" text-anchor="middle" font-size="10" fill="#0c7a56" font-weight="700">HCl</text>
+        <circle cx="422" cy="116" r="17" fill="#d9f2e3" stroke="#7fd3b0" stroke-width="1.5"/>
+        <text x="422" y="121" text-anchor="middle" font-size="10" fill="#0c7a56" font-weight="700">HCl</text>
+        <circle cx="512" cy="94" r="17" fill="#c2410c" stroke="#8a3c14" stroke-width="1.5"/>
+        <text x="512" y="99" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">Br₂</text>
+        <text x="470" y="146" text-anchor="middle" font-size="11" fill="#5d6b82">Br₂ 浓度提高，便于后续蒸馏</text>
+        <defs>
+          <marker id="arB2" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+            <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#13203a"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="cap">再氧化：Cl₂ 把 HBr 重新变成 Br₂，溶液变成深红棕色</div>
     </div>
 
     <div class="upl" data-task="bromine-enrichment">
@@ -1175,13 +1167,13 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   </div>
 
   <div class="stepnav">
-    <button class="btn ghost" data-view="m2a">← 上一环节</button>
-    <div class="sn-mid">提溴 2 / 3</div>
-    <button class="btn" data-view="m2c">继续探究 →</button>
+    <button class="btn ghost" data-view="m2b">← 上一环节</button>
+    <div class="sn-mid">提溴 3 / 4</div>
+    <button class="btn" data-view="m2d">继续探究 →</button>
   </div>
   </div>
 
-  <div class="submod" id="m2c">
+  <div class="submod" id="m2d">
   <div class="card">
     <div class="tag-line">委托二 · 海水化工厂</div>
     <div class="qhead">
@@ -1236,6 +1228,19 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <p class="guide">
         拖动滑块调节蒸馏塔温度，观察三种工况的后果。工业上最适宜的温度区间是多少？
       </p>
+
+      <div class="table-wrap" style="margin:10px 0">
+        <table>
+          <thead>
+            <tr><th style="width:34%">物质 / 参数</th><th style="width:22%">沸点</th><th style="width:44%">说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Br₂（溴）</b></td><td class="num">58.8 °C</td><td>沸点低、易挥发，蒸馏时先蒸出</td></tr>
+            <tr><td><b>H₂O（水）</b></td><td class="num">100 °C</td><td>沸点高，应尽量少带出</td></tr>
+            <tr><td><b>工业蒸馏温度</b></td><td class="num">80–90 °C</td><td>高于溴沸点、低于水沸点，兼顾产率与纯度</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="slider-row">
         <label>蒸馏温度</label>
         <input type="range" id="tempSlider" min="50" max="110" step="1" value="85">
@@ -1274,11 +1279,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
         <rect x="150" y="112" width="180" height="46" fill="#7c2d12" opacity=".7"/>
         <text x="240" y="76" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="700">上层：溴水（浅黄色）</text>
         <text x="240" y="142" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">下层：粗溴（深红棕色）</text>
-        <circle cx="196" cy="72" r="9" fill="#c2410c" stroke="#8a3c14" stroke-width="1.2"/>
-        <circle cx="286" cy="76" r="9" fill="#93b8f8" stroke="#2f7cf6" stroke-width="1.2"/>
-        <circle cx="212" cy="132" r="11" fill="#c2410c" stroke="#8a3c14" stroke-width="1.3"/>
-        <circle cx="262" cy="138" r="11" fill="#c2410c" stroke="#8a3c14" stroke-width="1.3"/>
-        <circle cx="304" cy="128" r="11" fill="#c2410c" stroke="#8a3c14" stroke-width="1.3"/>
         <!-- 右侧说明 -->
         <rect x="378" y="52" width="262" height="100" rx="10" fill="#f4f8fd" stroke="#c9d8ea" stroke-width="1"/>
         <text x="508" y="80" text-anchor="middle" font-size="12" fill="#22314d">液溴密度 ≈ 3.12 g/cm³ ＞ 水</text>
@@ -1317,8 +1317,8 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   </div>
 
   <div class="stepnav">
-    <button class="btn ghost" data-view="m2b">← 上一环节</button>
-    <div class="sn-mid">提溴 3 / 3</div>
+    <button class="btn ghost" data-view="m2c">← 上一环节</button>
+    <div class="sn-mid">提溴 4 / 4</div>
     <button class="btn" data-view="m3">进入厂长试炼 →</button>
   </div>
   </div>
@@ -1341,9 +1341,8 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <table>
         <thead>
           <tr>
-            <th style="width:22%">工艺条件</th>
-            <th style="width:33%">我们组的调法</th>
-            <th style="width:45%">依据</th>
+            <th style="width:32%">工艺条件</th>
+            <th style="width:68%">我们组的调法</th>
           </tr>
         </thead>
         <tbody>
@@ -1356,7 +1355,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="7">pH 7 · 中性</option>
               <option value="9">pH 9 · 碱性</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
           <tr data-t="cl2">
             <td><b>Cl₂ 用量</b><br><small style="color:var(--mut)">（理论量倍数）</small></td>
@@ -1367,7 +1365,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="2.0">2.0 倍 · 过量</option>
               <option value="3.0">3.0 倍 · 严重过量</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
           <tr data-t="gas">
             <td><b>气液比</b><br><small style="color:var(--mut)">（空气 : 卤水）</small></td>
@@ -1378,7 +1375,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="150">150 : 1 · 适宜</option>
               <option value="300">300 : 1 · 过大</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
           <tr data-t="abs">
             <td><b>吸收剂</b></td>
@@ -1388,7 +1384,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="na2co3">纯碱溶液</option>
               <option value="direct">直接蒸馏</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
           <tr data-t="temp">
             <td><b>蒸馏温度</b><br><small style="color:var(--mut)">（溴沸点 58.8 °C）</small></td>
@@ -1399,7 +1394,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="100">100 °C · 偏高</option>
               <option value="115">115 °C · 过高</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
           <tr data-t="store">
             <td><b>储存方式</b></td>
@@ -1410,7 +1404,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
               <option value="rubber">橡胶塞密封</option>
               <option value="iron">铁罐常温</option>
             </select></td>
-            <td><input type="text" class="t-why" placeholder="写下你的依据…"></td>
           </tr>
         </tbody>
       </table>
@@ -1510,7 +1503,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   "use strict";
 
   /* ========== 视图切换（顶部菜单 / 小菜单 / 按钮 / 键盘） ========== */
-  var viewSeq = ["m0","m1a","m1b","m1c","m2a","m2b","m2c","m3","m4"];
+  var viewSeq = ["m0","m1a","m1b","m1c","m2a","m2b","m2c","m2d","m3","m4"];
   var modIds = ["m0","m1","m2","m3","m4"];
 
   function modOf(id){ return id.length > 2 ? id.slice(0, 2) : id; }
@@ -1531,7 +1524,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     document.querySelectorAll(".subbtn").forEach(function(b){
       b.classList.toggle("on", b.getAttribute("data-view") === id);
     });
-    document.querySelectorAll(".submod.on iframe[data-src]").forEach(function(f){
+    document.querySelectorAll(".submod.on iframe[data-src]:not([data-defer])").forEach(function(f){
       if (!f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
     });
     window.scrollTo(0, 0);
@@ -1741,7 +1734,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       var sel = document.getElementById("trial-" + TRIAL[i].id);
       if (sel) sel.value = "";
     }
-    document.querySelectorAll(".t-why").forEach(function(inp){ inp.value = ""; });
+
     var box = document.getElementById("trialResult");
     if (box){ box.style.display = "none"; box.className = "trial-result"; }
     trialLastResult = null;

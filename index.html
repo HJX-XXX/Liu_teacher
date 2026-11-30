@@ -431,8 +431,9 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   .stepnav button{flex:1}
 }
 </style>
-</head>
+<meta name="workshop-api" content=""><script defer src="student.js"></script></head>
 <body>
+<dialog id="group-dialog" style="border:1px solid #b5cbc7;border-radius:16px;padding:24px;max-width:90vw"><form id="group-form"><h2>选择你的小组</h2><p>提交的学习单照片将标记这个组号。</p><label>组号 <select required id="group-number"><option value="">请选择</option></select></label> <button type="submit" class="upl-btn">进入工坊</button></form></dialog>
 
 <div class="topnav">
   <div class="navrow" id="navrow">
@@ -449,7 +450,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 <!-- ================= M0 任务启动 ================= -->
 <section class="mod on" id="m0">
   <div class="card start">
-    <div class="role-badge">🌊 海洋资源技术员，开启你的任务</div>
+    <button class="upl-btn" id="group-switch" type="button">选择组号</button> <div class="role-badge">🌊 海洋资源技术员，开启你的任务</div>
     <h2>任务启动</h2>
     <p class="lead">
       碘是重要的国家战略物资。上世纪六十年代，我国可开发利用的碘资源极为匮乏，
@@ -546,7 +547,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       为什么氧化前要先酸化？酸性环境对氧化剂的效果、对生成的 I₂ 的存在形式有什么影响？
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="iodine-prep">
       <div class="prompt">
         请在学习单上写出你的答案并拍照上传：<br>
         ① 酸化浸取液的目的是什么？② 如何检验产生的碘单质？
@@ -675,7 +676,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="cap">写出对应的离子方程式后拍照上传（三种氧化剂各一个）</div>
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="iodine-oxidants">
       <div class="prompt">
         请在学习单的表格中写出三种氧化剂的离子方程式，写完后把表格拍照上传。
       </div>
@@ -690,7 +691,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       请在学习单上写出 I⁻ 被氧化为 IO₃⁻ 的离子方程式（还原产物为 Mn²⁺）。
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="iodine-equation">
       <div class="prompt">
         请在学习单上写出「I⁻ → IO₃⁻」的离子方程式（还原产物 Mn²⁺），写完拍照上传。
       </div>
@@ -773,7 +774,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <b>减压蒸馏</b>（10–15 mmHg、30 °C）｜改用<b>低沸点萃取剂</b>（如乙醚，34.6 °C）｜<b>反萃取</b>（用碱液把 I₂ 转回水层再酸化析出）。
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="iodine-extraction">
       <div class="prompt">
         请在学习单上记录：① 加入 CCl₄ 振荡后的现象 ② 你选择的碘与 CCl₄ 分离方案及理由，写完拍照上传。
       </div>
@@ -977,7 +978,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="cap">条件控制的智慧：既要"够酸"来抑制副反应，又不能"过酸"引起腐蚀与过度氧化</div>
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="bromine-acid">
       <div class="prompt">
         请在学习单上写出「酸性过强时 Br⁻ 被氧化为 BrO₃⁻」的离子方程式（还原产物为 Cl⁻），写完拍照上传。
       </div>
@@ -1009,7 +1010,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       Br⁻ 被氧化为 Br₂，卤水由无色变为淡黄色。
     </p>
 
-    <div class="upl">
+    <div class="upl" data-task="bromine-oxidation">
       <div class="prompt">
         请在学习单上写出「Cl₂ 氧化 Br⁻」的离子方程式，写完拍照上传。
       </div>
@@ -1139,7 +1140,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="cap">循环吸收使溴浓缩上千倍；随后再通 Cl₂ 把 HBr 重新氧化为 Br₂，便于蒸馏</div>
     </div>
 
-    <div class="upl">
+    <div class="upl" data-task="bromine-enrichment">
       <div class="prompt">
         请在学习单上写出：① SO₂ 吸收 Br₂ 的化学方程式 ② 再次通 Cl₂ 氧化 HBr 的化学方程式，写完拍照上传。
       </div>
@@ -1299,7 +1300,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       尾气用碱液吸收后排放。
     </p>
 
-    <div class="upl">
+    <div class="upl" data-task="bromine-tail">
       <div class="prompt">
         请在学习单上写出「尾气中 Br₂ 用 NaOH 溶液吸收」的化学方程式，写完拍照上传。
       </div>
@@ -1545,46 +1546,13 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     if (g) showView(g.getAttribute("data-go"));
   });
   document.addEventListener("keydown", function(e){
+    if (document.querySelector("#group-dialog[open]") || e.target.closest("input,select,textarea")) return;
     var curView = document.querySelector(".submod.on, .mod.on");
     if (!curView) return;
     var cur = viewSeq.indexOf(curView.id);
     if (cur < 0) return;
     if (e.key === "ArrowRight" && cur < viewSeq.length - 1) showView(viewSeq[cur + 1]);
     if (e.key === "ArrowLeft" && cur > 0) showView(viewSeq[cur - 1]);
-  });
-
-  /* ========== 拍照上传（本地预览） ========== */
-  document.querySelectorAll(".upl").forEach(function(box){
-    var input = box.querySelector('input[type="file"]');
-    var btn = box.querySelector(".upl-btn");
-    var prev = box.querySelector(".upl-preview");
-    if (!input || !btn || !prev) return;
-    btn.addEventListener("click", function(){ input.click(); });
-    input.addEventListener("change", function(){
-      var f = input.files && input.files[0];
-      if (!f) return;
-      var r = new FileReader();
-      r.onload = function(ev){
-        prev.innerHTML = "";
-        var item = document.createElement("div");
-        item.className = "upl-item";
-        var img = document.createElement("img");
-        img.src = ev.target.result;
-        img.alt = "学生上传";
-        var del = document.createElement("button");
-        del.className = "upl-del";
-        del.type = "button";
-        del.textContent = "✕ 删除";
-        del.addEventListener("click", function(){
-          prev.innerHTML = "";
-          input.value = "";
-        });
-        item.appendChild(img);
-        item.appendChild(del);
-        prev.appendChild(item);
-      };
-      r.readAsDataURL(f);
-    });
   });
 
   /* ========== 互动：pH 平衡模拟 ========== */

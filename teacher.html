@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教师收图 · 海洋资源学习工坊</title>
+<style>
+*{box-sizing:border-box}body{background:#eef4f3;color:#153e41;font:16px/1.55 system-ui,sans-serif;margin:0}header{background:#143f47;color:white;padding:20px max(5vw,16px)}header small{color:#abd4d2}h1{margin:4px 0;font-size:clamp(24px,5vw,34px)}main{max-width:1180px;margin:28px auto;padding:0 18px}.panel,figure{background:white;border:1px solid #cddedb;border-radius:12px;padding:18px}form{max-width:400px}label,input{display:block}input,button{font:inherit;border:1px solid #abc4c0;border-radius:7px;padding:8px 13px}input{margin:8px 0 14px;width:100%}button{cursor:pointer;background:#146965;color:white}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}figure{margin:0;padding:12px}figure img{background:#edf2f2;width:100%;height:175px;object-fit:contain;border-radius:6px}figcaption span,time{display:block}time{font-size:13px;color:#4b6868}#message{min-height:1.5em}
+</style></head>
+<body><header><small>海洋资源学习工坊</small><h1>教师收图</h1></header><main>
+<form class="panel" hidden><label for="password">教师密码</label><input id="password" type="password" autocomplete="current-password" required><button>登录</button></form>
+<div id="board" hidden><div class="bar"><strong id="count"></strong><button id="logout">退出登录</button></div></div>
+<p id="message" role="status"></p><div class="gallery"></div></main>
+<script>
+const form = document.querySelector('form'), board = document.querySelector('#board');
+const gallery = document.querySelector('.gallery'), message = document.querySelector('#message');
+let signature = '', generation = 0, busy = false;
+function signedOut() {
+  generation++;
+  board.hidden = true; form.hidden = false;
+  gallery.replaceChildren(); signature = ''; form.reset();
+}
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  const current = generation;
+  try {
+    const res = await fetch('/api/photos');
+    if (current !== generation) return;
+    if (res.status === 401) {
+      signedOut(); message.textContent = ''; return;
+    }
+    if (!res.ok) throw Error();
+    const rows = await res.json();
+    if (current !== generation) return;
+    form.hidden = true; board.hidden = false;
+    message.textContent = rows.length ? '' : '等待学生提交照片。';
+    document.querySelector('#count').textContent = '已收到 ' + rows.length + ' 张照片';
+    const next = rows.map(row => row.id).join(',');
+    if (next === signature) return;
+    signature = next;
+    gallery.replaceChildren(...rows.map(row => {
+      const card = document.createElement('figure'), caption = document.createElement('figcaption');
+      const group = document.createElement('b'), task = document.createElement('span'), when = document.createElement('time');
+      group.textContent = '第 ' + row.group + ' 组';
+      task.textContent = row.task; when.textContent = new Date(row.created).toLocaleString('zh-CN');
+      const link = document.createElement('a'), img = new Image();
+      link.href = '/api/photos/' + row.id; link.target = '_blank'; link.rel = 'noopener';
+      img.src = link.href; img.loading = 'lazy'; img.alt = group.textContent + ' · ' + row.task;
+      link.append(img); caption.append(group,task,when); card.append(link,caption); return card;
+    }));
+  } catch {
+    if (current === generation) {
+      message.textContent = '连接失败，请检查网络。'; if (board.hidden) form.hidden = false;
+    }
+  } finally { busy = false; }
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  const btn = form.querySelector('button'); btn.disabled = true;
+  try {
+    const res = await fetch('/api/login', { method:'POST', body:document.querySelector('#password').value });
+    if (!res.ok) { message.textContent = (await res.json()).error; return; }
+    form.reset(); await refresh();
+  } catch { message.textContent = '连接失败，请重试。'; }
+  finally { btn.disabled = false; }
+};
+document.querySelector('#logout').onclick = async () => {
+  try {
+    const res = await fetch('/api/logout', { method:'POST' });
+    if (!res.ok) throw Error();
+    signedOut(); message.textContent = '';
+  } catch { message.textContent = '退出失败，请重试。'; }
+};
+refresh(); setInterval(() => { if (!board.hidden && !document.hidden) refresh(); }, 3000);
+</script></body></html>

@@ -9,7 +9,7 @@ const picker = document.querySelector('#group-number');
 const dialog = document.querySelector('#group-dialog');
 const changeGroup = document.querySelector('#group-switch');
 let group = '';
-for (let n = 1; n <= 99; n++) picker.add(new Option('第 ' + n + ' 组', n));
+for (let n = 1; n <= 6; n++) picker.add(new Option('第 ' + n + ' 组', n));
 try { picker.value = localStorage.getItem(groupKey) || ''; } catch {}
 group = picker.value;
 function updateGroup() {

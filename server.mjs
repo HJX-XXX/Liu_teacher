@@ -17,6 +17,7 @@ const insert = db.prepare('INSERT OR IGNORE INTO photos VALUES (?, ?, ?, ?, ?)')
 const find = db.prepare('SELECT image FROM photos WHERE id=?');
 const receipt = db.prepare('SELECT grp, task FROM photos WHERE id=?');
 const list = db.prepare('SELECT id, grp AS "group", task, created FROM photos ORDER BY created DESC, rowid DESC');
+const deletePhotos = db.prepare('DELETE FROM photos WHERE id IN (SELECT value FROM json_each(?))');
 const tasks = {
   'bromine-flowchart': '苦卤提溴 · 流程箭头图',
   'iodine-prep': '浸取液准备 · 方程式与答案', 'iodine-oxidants': '三种氧化剂 · 方程式表格',
@@ -110,8 +111,19 @@ const server = http.createServer(async (req, res) => {
       res.setHeader('Set-Cookie', 'teacher=; Max-Age=0' + cookieFlags);
       return json(res, 200, { ok: true });
     }
-    if (req.method === 'GET' && (pathname === '/api/photos' || pathname.startsWith('/api/photos/'))) {
+    const deletingPhotos = req.method === 'DELETE' && pathname === '/api/photos';
+    if (deletingPhotos || (req.method === 'GET' && (pathname === '/api/photos' || pathname.startsWith('/api/photos/')))) {
       if (!(sessions.get(cookie) > Date.now())) fail(401, '请登录');
+      if (deletingPhotos) {
+        if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, '需要 JSON 格式');
+        const payload = await body(req, 1024 * 1024);
+        let ids;
+        try { ids = JSON.parse(payload)?.ids; } catch { fail(400, '请求格式有误'); }
+        if (!Array.isArray(ids) || !ids.length || !ids.every(id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id))) {
+          fail(400, '请选择有效的照片');
+        }
+        return json(res, 200, { deleted: deletePhotos.run(JSON.stringify(ids)).changes });
+      }
       if (pathname === '/api/photos') return json(res, 200, list.all().map(row => ({ ...row, task: tasks[row.task] })));
       const row = find.get(pathname.slice('/api/photos/'.length));
       if (!row) fail(404, '照片不存在');

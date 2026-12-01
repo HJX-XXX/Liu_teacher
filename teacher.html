@@ -5,22 +5,58 @@
 <title>教师收图 · 海洋资源学习工坊</title>
 <style>
 *{box-sizing:border-box}body{background:#eef4f3;color:#153e41;font:16px/1.55 system-ui,sans-serif;margin:0}header{background:#143f47;color:white;padding:20px max(5vw,16px)}header small{color:#abd4d2}h1{margin:4px 0;font-size:clamp(24px,5vw,34px)}main{max-width:1180px;margin:28px auto;padding:0 18px}.panel,figure{background:white;border:1px solid #cddedb;border-radius:12px;padding:18px}form{max-width:400px}label,input{display:block}input,button{font:inherit;border:1px solid #abc4c0;border-radius:7px;padding:8px 13px}input{margin:8px 0 14px;width:100%}button{cursor:pointer;background:#146965;color:white}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}figure{margin:0;padding:12px}figure img{background:#edf2f2;width:100%;height:175px;object-fit:contain;border-radius:6px}figcaption span,time{display:block}time{font-size:13px;color:#4b6868}#message{min-height:1.5em}
+.bar,.photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.photo-actions{justify-content:space-between;margin-top:12px}.photo-actions label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.photo-actions input{width:18px;height:18px;margin:0;accent-color:#146965}.delete{background:white;color:#983c30;border-color:#ccaba6}.delete:disabled{opacity:.45;cursor:default}.bar #count{margin-right:auto}#result:empty{display:none}
 </style></head>
 <body><header><small>海洋资源学习工坊</small><h1>教师收图</h1></header><main>
 <form class="panel" hidden><label for="password">教师密码</label><input id="password" type="password" autocomplete="current-password" required><button>登录</button></form>
-<div id="board" hidden><div class="bar"><strong id="count"></strong><button id="logout">退出登录</button></div></div>
+<div id="board" hidden><div class="bar"><strong id="count"></strong><button id="delete-selected" class="delete" disabled>删除所选照片</button><button id="logout">退出登录</button></div><p id="result" role="status"></p></div>
 <p id="message" role="status"></p><div class="gallery"></div></main>
 <script>
 const form = document.querySelector('form'), board = document.querySelector('#board');
 const gallery = document.querySelector('.gallery'), message = document.querySelector('#message');
 let signature = '', generation = 0, busy = false;
+const selected = new Set();
+const bulk = document.querySelector('#delete-selected'), result = document.querySelector('#result');
+const logout = document.querySelector('#logout');
+let deleting = false;
+function updateSelection() {
+  bulk.disabled = deleting || !selected.size;
+  bulk.textContent = selected.size ? '删除所选（' + selected.size + ' 张）' : '删除所选照片';
+}
+async function removePhotos(ids, description) {
+  if (deleting || !ids.length || !window.confirm('确定删除' + description + '吗？删除后无法恢复。')) return;
+  generation++;
+  deleting = true; gallery.inert = true; logout.disabled = true;
+  updateSelection(); result.textContent = '正在删除…';
+  try {
+    const res = await fetch('/api/photos', {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids })
+    });
+    if (res.status === 401) { signedOut(); message.textContent = '请重新登录。'; return; }
+    if (!res.ok) throw Error();
+    const { deleted } = await res.json();
+    const removed = new Set(ids);
+    for (const id of removed) selected.delete(id);
+    for (const card of [...gallery.children]) if (removed.has(card.dataset.id)) card.remove();
+    document.querySelector('#count').textContent = '已收到 ' + gallery.childElementCount + ' 张照片';
+    signature = null;
+    result.textContent = deleted ? '已删除 ' + deleted + ' 张照片。' : '所选照片已被删除。';
+  } catch {
+    result.textContent = '未能确认删除结果，请检查网络后刷新。';
+  } finally {
+    deleting = false; gallery.inert = false; logout.disabled = false; updateSelection();
+    if (!board.hidden) refresh();
+  }
+}
+bulk.onclick = () => removePhotos([...selected], '选中的 ' + selected.size + ' 张照片');
 function signedOut() {
   generation++;
   board.hidden = true; form.hidden = false;
   gallery.replaceChildren(); signature = ''; form.reset();
+  selected.clear(); updateSelection(); result.textContent = '';
 }
 async function refresh() {
-  if (busy) return;
+  if (busy || deleting) return;
   busy = true;
   const current = generation;
   try {
@@ -38,6 +74,9 @@ async function refresh() {
     const next = rows.map(row => row.id).join(',');
     if (next === signature) return;
     signature = next;
+    const visibleIds = new Set(rows.map(row => row.id));
+    for (const id of selected) if (!visibleIds.has(id)) selected.delete(id);
+    updateSelection();
     gallery.replaceChildren(...rows.map(row => {
       const card = document.createElement('figure'), caption = document.createElement('figcaption');
       const group = document.createElement('b'), task = document.createElement('span'), when = document.createElement('time');
@@ -46,7 +85,19 @@ async function refresh() {
       const link = document.createElement('a'), img = new Image();
       link.href = '/api/photos/' + row.id; link.target = '_blank'; link.rel = 'noopener';
       img.src = link.href; img.loading = 'lazy'; img.alt = group.textContent + ' · ' + row.task;
-      link.append(img); caption.append(group,task,when); card.append(link,caption); return card;
+      const actions = document.createElement('div'), label = document.createElement('label');
+      const checkbox = document.createElement('input'), remove = document.createElement('button');
+      actions.className = 'photo-actions'; card.dataset.id = row.id;
+      checkbox.type = 'checkbox'; checkbox.checked = selected.has(row.id);
+      checkbox.onchange = () => {
+        if (checkbox.checked) selected.add(row.id); else selected.delete(row.id);
+        updateSelection();
+      };
+      label.append(checkbox, '选择');
+      remove.className = 'delete'; remove.textContent = '删除';
+      remove.onclick = () => removePhotos([row.id], group.textContent + '的「' + row.task + '」这张照片');
+      actions.append(label, remove);
+      link.append(img); caption.append(group,task,when); card.append(link,caption,actions); return card;
     }));
   } catch {
     if (current === generation) {

@@ -122,6 +122,56 @@ td{padding:8px 11px;border-bottom:1px solid var(--line);color:#22314d}
 tr:last-child td{border-bottom:0}
 tr:nth-child(even) td{background:rgba(240,244,250,.55)}
 td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
+.expoxed{display:flex;gap:16px;align-items:flex-start;margin:12px 0}
+.exptext{flex:1;min-width:0}
+.exptext p{margin:5px 0;font-size:14.5px;line-height:1.85}
+.exptext .greenline{color:#2f9e6e;font-weight:800;font-size:15px}
+.exptube{flex:none;width:225px}
+.exptube svg{width:100%;height:auto;display:block}
+.modelrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0 8px}
+.mcap{
+  border-radius:14px;padding:15px 30px;text-align:center;color:#fff;line-height:1.35;
+  box-shadow:0 6px 16px rgba(15,30,60,.16)
+}
+.mcap .m1{display:block;font-size:23px;font-weight:800;letter-spacing:2px}
+.mcap .m2{display:block;font-size:14.5px;font-weight:700;opacity:.95;margin-top:2px}
+.marr{font-size:28px;font-weight:800;color:#8a9bb0}
+.mlines{margin:16px 6px 4px}
+.mlines p{margin:9px 0;font-size:16.5px;line-height:1.8}
+.quiz-item{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:16px 18px;margin:14px 0
+}
+.quiz-item .q{font-size:15px;font-weight:700;margin:0 0 8px;line-height:1.7;color:var(--ink)}
+.quiz-item .qhint{
+  font-size:12.5px;color:#c2410c;background:rgba(240,138,36,.1);
+  border-radius:8px;padding:6px 11px;margin:0 0 12px;line-height:1.7
+}
+.opts{display:grid;gap:8px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
+  background:rgba(240,244,250,.8);border:1.5px solid transparent;border-radius:10px;
+  cursor:pointer;font-size:14px;transition:all .18s;text-align:left;width:100%;
+  color:var(--ink);line-height:1.6;font-family:inherit
+}
+.opt:hover{background:rgba(47,124,246,.1);border-color:rgba(47,124,246,.35)}
+.opt .mk{
+  flex:none;width:24px;height:24px;border-radius:7px;background:#dde5f0;
+  display:flex;align-items:center;justify-content:center;
+  font:700 12px "Consolas",monospace;color:var(--mut);margin-top:1px
+}
+.opt.sel{border-color:var(--blue);background:rgba(47,124,246,.12)}
+.opt.correct{border-color:var(--green);background:rgba(20,163,127,.13)}
+.opt.correct .mk{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(229,72,77,.11)}
+.opt.wrong .mk{background:var(--red);color:#fff}
+.feedback{
+  margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;line-height:1.8;
+  display:none
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(20,163,127,.12);color:#0c7a56;border:1px solid rgba(20,163,127,.3)}
+.feedback.no{background:rgba(229,72,77,.1);color:#b91c1c;border:1px solid rgba(229,72,77,.28)}
 .exp-sel{
   width:100%;min-width:86px;border:1.5px solid rgba(47,124,246,.32);border-radius:8px;
   padding:7px 8px;font-size:12.5px;font-family:inherit;color:var(--ink);
@@ -144,6 +194,13 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   padding:12px 12px 8px;margin:14px 0
 }
 .micro svg{width:100%;height:auto;display:block}
+.prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px}
+.pcap{color:#fff;font-weight:800;font-size:16px;border-radius:10px;padding:12px 18px;text-align:center;line-height:1.35}
+.parr{color:#8a9bb0;font-size:22px;font-weight:800}
+.pnotes{display:flex;gap:26px;margin:10px 2px 2px;font-size:12px;color:var(--mut);line-height:1.75}
+.pbranch{display:flex;flex-direction:column;align-items:center;width:340px;margin-left:auto;margin-top:6px}
+.plabel{color:#c2410c;font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.pdown{font-size:28px;color:#8a9bb0;line-height:1.1;margin:2px 0}
 .micro .cap{
   font-size:11.5px;color:var(--mut);text-align:center;
   margin:8px 4px 4px;line-height:1.7
@@ -474,11 +531,10 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <p class="lead">
       碘是重要的国家战略物资。上世纪六十年代，我国可开发利用的碘资源极为匮乏，
       所需碘基本依靠进口。1959 年，著名化工专家<b>侯德榜</b>建议：把从海带中提碘做成大产业。
-      如今，海洋既是碘的来源，也是溴的宝库——你被聘为<b>海洋资源技术员</b>，完成两份委托。
+      海洋既是碘的来源，也是溴的宝库——你被聘为<b>海洋资源技术员</b>，完成两份委托。
     </p>
     <div class="cards">
-      <div class="c"><div class="k">委托一 · 海带加工厂</div><div class="v">从海带灰浸取液中提取碘单质，总结可复用的方法模型</div></div>
-      <div class="c"><div class="k">委托二 · 海水化工厂</div><div class="v">为苦卤提溴设计工艺，选定关键条件，3D 模型验证</div></div>
+      <div class="c" style="grid-column:1/3"><div class="k">委托一 · 海带加工厂</div><div class="v">从海带灰浸取液中提取碘单质，总结可复用的方法模型</div></div>
     </div>
     <div class="btn-row">
       <button class="btn orange" data-view="m1a">进入委托一 →</button>
@@ -489,16 +545,17 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 <!-- ================= 提碘 ================= -->
 <section class="mod" id="m1">
   <div class="subnav">
-    <button class="subbtn on" data-view="m1a"><span class="n">1</span>浸取与检验</button>
+    <button class="subbtn on" data-view="m1a"><span class="n">1</span>浓缩富集</button>
     <button class="subbtn" data-view="m1b"><span class="n">2</span>氧化剂选择</button>
-    <button class="subbtn" data-view="m1c"><span class="n">3</span>提取与建模</button>
+    <button class="subbtn" data-view="m1c"><span class="n">3</span>提取与提纯</button>
+    <button class="subbtn" data-view="m1d"><span class="n">4</span>方法建模</button>
   </div>
   <div class="submod on" id="m1a">
   <div class="card">
     <div class="tag-line">委托一 · 海带加工厂</div>
     <div class="qhead">
       <div class="qno">1</div>
-      <h2>海带灰浸取液如何为氧化做好准备？</h2>
+      <h2>海带灰原料如何预处理？</h2>
     </div>
     <div class="task-label">探究任务 · 认识原料与预处理</div>
 
@@ -555,23 +612,30 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
           </marker>
         </defs>
       </svg>
+      <div class="pbranch">
+        <div class="plabel">
+          <span>I⁻ → I₂ 需加入：</span>
+          <select class="exp-sel" style="width:auto;display:inline-block;padding:5px 9px">
+            <option value="">— 请选择 —</option>
+            <option>氧化剂</option>
+            <option>还原剂</option>
+          </select>
+        </div>
+        <div class="pdown">▼</div>
+        <div class="pcap" style="background:#c8c400">I₂ 提取液</div>
+      </div>
       <div class="cap">微观视角：灼烧把有机碘转化为无机 I⁻ 残留，浸泡过滤后 I⁻ 进入溶液</div>
     </div>
 
-    <div class="okbox">
-      <div class="t">实验预告</div>
-      后续氧化实验前，要向浸取液中加入 1 mL 硫酸<b>酸化</b>。
-      为什么氧化前要先酸化？酸性环境对氧化剂的效果、对生成的 I₂ 的存在形式有什么影响？
-    </div>
-
-    <div class="upl" data-task="iodine-prep">
-      <div class="prompt">
-        请在学习单上写出你的答案并拍照上传：<br>
-        ① 酸化浸取液的目的是什么？② 如何检验产生的碘单质？
+    <div class="quiz-item" data-answer="1">
+      <div class="q">海带灰浸取液的酸碱性是怎样的？氧化前要不要调节？</div>
+      <div class="qhint">提示：酸性条件下，氧化剂的氧化性更强。</div>
+      <div class="opts">
+        <button class="opt" type="button"><span class="mk">A</span><span>浸取液呈酸性，可直接加入氧化剂</span></button>
+        <button class="opt" type="button"><span class="mk">B</span><span>浸取液呈碱性，氧化前应加硫酸酸化</span></button>
+        <button class="opt" type="button"><span class="mk">C</span><span>浸取液呈中性，无需调节</span></button>
       </div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传方程式与答案</button>
-      <div class="upl-preview"></div>
+      <div class="feedback"></div>
     </div>
 
     <!-- 微观：淀粉检验 -->
@@ -624,30 +688,50 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     </div>
     <div class="task-label">探究任务 · 三种氧化剂对比实验</div>
 
-    <p>
-      I⁻ 要变成 I₂，必须加<b>氧化剂</b>。技术员选了三种候选：
-      <b>10% H₂O₂</b>、<b>新制氯水</b>、<b>0.005 mol/L KMnO₄</b>。
-      三支试管装有相同浓度、相同体积的海带灰浸取液，均已加入 1 mL 硫酸酸化；
-      各加一滴淀粉溶液，再加入一滴管氧化剂，比较现象。
-    </p>
+    <div class="expbox">
+      <div class="exptext">
+        <p>技术员选了三种候选：<b>10% H₂O₂</b>、<b>新制氯水</b>、<b>0.005 mol/L KMnO₄</b>。</p>
+        <p>三支试管各装有 2 mL 已酸化的海带灰浸取液，已加有淀粉。</p>
+        <p class="greenline">向三支试管中分别加入一滴管不同的氧化剂，观察比较现象。</p>
+      </div>
+      <div class="exptube">
+        <svg viewBox="0 0 230 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+          <path d="M56 16 L56 106 Q56 130 80 130 Q104 130 104 106 L104 16"
+                fill="#f8fafd" stroke="#5d6b82" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="46" y1="16" x2="114" y2="16" stroke="#5d6b82" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M58 58 L58 106 Q58 128 80 128 Q102 128 102 106 L102 58 Z" fill="#e8d9a8" opacity=".9"/>
+          <circle cx="70" cy="92" r="4" fill="#c2410c" opacity=".55"/>
+          <circle cx="90" cy="78" r="3.5" fill="#c2410c" opacity=".45"/>
+          <text x="150" y="40" fill="#d35400" font-size="14" font-weight="700">浸取液</text>
+          <text x="150" y="72" fill="#d35400" font-size="14" font-weight="700">稀硫酸</text>
+          <text x="150" y="104" fill="#d35400" font-size="14" font-weight="700">淀粉</text>
+          <path d="M142 68 Q122 74 108 82" stroke="#d35400" stroke-width="2.2" fill="none" marker-end="url(#arE)"/>
+          <defs>
+            <marker id="arE" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+              <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#d35400"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+    </div>
 
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th style="width:5%">序</th><th style="width:22%">氧化剂</th><th style="width:22%">出现蓝色用时</th><th style="width:22%">蓝色稳定性</th><th style="width:29%">离子方程式</th></tr>
+          <tr><th style="width:7%">序</th><th style="width:25%">氧化剂</th><th style="width:17%">是否变蓝色</th><th style="width:17%">出现蓝色用时</th><th style="width:34%">离子方程式</th></tr>
         </thead>
         <tbody>
           <tr><td class="num">1</td><td>10% H₂O₂</td>
+            <td><select class="exp-sel"><option value="">—</option><option>是</option><option>否</option></select></td>
             <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
-            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
             <td>（学习单上书写）</td></tr>
           <tr><td class="num">2</td><td>新制氯水</td>
+            <td><select class="exp-sel"><option value="">—</option><option>是</option><option>否</option></select></td>
             <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
-            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
             <td>（学习单上书写）</td></tr>
           <tr><td class="num">3</td><td>0.005 mol/L KMnO₄</td>
+            <td><select class="exp-sel"><option value="">—</option><option>是</option><option>否</option></select></td>
             <td><select class="exp-sel"><option value="">—</option><option>快</option><option>中</option><option>慢</option></select></td>
-            <td><select class="exp-sel"><option value="">—</option><option>好</option><option>中</option><option>差</option></select></td>
             <td><b>-</b>（实验模块不用填写）</td></tr>
         </tbody>
       </table>
@@ -681,12 +765,12 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th style="width:26%">氧化剂</th><th style="width:26%">相对价格</th><th style="width:48%">说明</th></tr>
+          <tr><th style="width:26%">氧化剂</th><th style="width:26%">价格（万元/吨）</th><th style="width:48%">说明</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>Cl₂（氯水）</b></td><td class="num" style="color:#0c7a56">便宜</td><td>工厂<b>靠海</b>、又<b>靠近氯碱工厂</b>，氯气可就近供应，运输与原料成本都低</td></tr>
-          <tr><td><b>10% H₂O₂</b></td><td class="num" style="color:#c2410c">中等</td><td>还原产物是水，清洁无污染，但价格高于氯气</td></tr>
-          <tr><td><b>KMnO₄</b></td><td class="num" style="color:#b91c1c">贵</td><td>氧化性过强，会把 I⁻ 过度氧化到 IO₃⁻，且成本高，不适合工业规模使用</td></tr>
+          <tr><td><b>Cl₂（氯水）</b></td><td class="num" style="color:#0c7a56">0.155</td><td>工厂<b>靠海</b>、又<b>靠近氯碱工厂</b>，氯气可就近供应，运输与原料成本都低</td></tr>
+          <tr><td><b>H₂O₂</b></td><td class="num" style="color:#c2410c">1.4</td><td>还原产物是水，清洁无污染，但价格高于氯气</td></tr>
+          <tr><td><b>KMnO₄</b></td><td class="num" style="color:#b91c1c">3.4</td><td>氧化性过强，会把 I⁻ 过度氧化到 IO₃⁻，且成本高，不适合工业规模使用</td></tr>
         </tbody>
       </table>
     </div>
@@ -712,9 +796,9 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <div class="tag-line">委托一 · 海带加工厂</div>
     <div class="qhead">
       <div class="qno">3</div>
-      <h2>如何把碘提取出来，并总结可复用的模型？</h2>
+      <h2>如何把碘从溶液中提取出来？</h2>
     </div>
-    <div class="task-label">探究任务 · 萃取分离与方法建模</div>
+    <div class="task-label">探究任务 · 提取与提纯</div>
 
     <p>
       氧化后的溶液里 I₂ 浓度还很低。向最优试管中加入 1 滴管 <b>CCl₄</b>，振荡、静置：
@@ -780,17 +864,37 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       </div>
     </div>
 
-    <h3 style="margin:18px 0 6px;font-size:17px">方法建模 · 可复用的三步</h3>
-    <p>
-      把这次实验提炼成模型：<b>浓缩</b>（灼烧浸取，提高 I⁻ 浓度）→ <b>氧化</b>（加 Cl₂，I⁻ → I₂）
-      → <b>提取</b>（萃取分液，把 I₂ 转移出来）。
-      委托一验收合格！带着这个模型，去解决海水提溴的委托。
-    </p>
-    <div class="flow">
-      <div class="step ph">浓缩（灼烧 · 浸取）</div><div class="arr">→</div>
-      <div class="step ox">氧化（Cl₂）</div><div class="arr">→</div>
-      <div class="step">提取（萃取 · 分液）</div><div class="arr">→</div>
-      <div class="step ph">提纯（蒸馏 / 反萃取）</div>
+  </div>
+
+  <div class="stepnav">
+    <button class="btn ghost" data-view="m1b">← 上一环节</button>
+    <div class="sn-mid">提碘 3 / 4</div>
+    <button class="btn" data-view="m1d">继续探究 →</button>
+  </div>
+  </div>
+
+  <div class="submod" id="m1d">
+  <div class="card">
+    <div class="tag-line">委托一 · 海带加工厂</div>
+    <div class="qhead">
+      <div class="qno">4</div>
+      <h2>如何把方法总结成可复用的模型？</h2>
+    </div>
+    <div class="task-label">探究任务 · 方法建模</div>
+
+    <div class="modelrow">
+      <div class="mcap" style="background:#6d4aa8"><span class="m1">浓缩</span><span class="m2">灼烧 · 浸取</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#e07b28"><span class="m1">氧化</span><span class="m2">Cl₂</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#2f9e6e"><span class="m1">提取与提纯</span><span class="m2">萃取分液 · 蒸馏提纯</span></div>
+    </div>
+
+    <div class="mlines">
+      <p><b style="color:#6d4aa8">浓缩：</b>提高目标元素的浓度（灼烧浸取 / 晒盐苦卤）</p>
+      <p><b style="color:#e07b28">氧化：</b>把 I⁻（Br⁻）转化为单质，便于提取（选合适的氧化剂）</p>
+      <p><b style="color:#2f9e6e">提取与提纯：</b>把目标产物从稀溶液中分离出来并提纯（萃取分液 / 吹出吸收 → 蒸馏精制）</p>
+      <p><b style="color:#2563a8">下一步：用这条主线，解决海水提溴的委托。</b></p>
     </div>
     <div class="cards">
       <div class="c"><div class="k">碘的存在形式</div><div class="v">无机 I⁻ ＋ 有机碘，灼烧后统一为 I⁻</div></div>
@@ -801,8 +905,8 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   </div>
 
   <div class="stepnav">
-    <button class="btn ghost" data-view="m1b">← 上一环节</button>
-    <div class="sn-mid">提碘 3 / 3</div>
+    <button class="btn ghost" data-view="m1c">← 上一环节</button>
+    <div class="sn-mid">提碘 4 / 4</div>
     <button class="btn" data-view="m2a">进入委托二 →</button>
   </div>
   </div>
@@ -826,8 +930,10 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     </div>
     <div class="task-label">探究任务 · 读懂资料卡，画出流程箭头图</div>
 
+    <p class="lead"><b>第二份委托到了——委托二 · 海水化工厂：</b>为苦卤提溴设计工艺，选定关键条件，3D 模型验证。用委托一总结的「浓缩 → 氧化 → 提取」模型，开始你的流程设计。</p>
+
     <div class="datacard">
-      <div class="dc-tag">资料卡一</div>
+      <div class="dc-tag">资料卡</div>
       海水中 Br⁻ 的浓度约 <b>65 mg/L</b>——1 吨海水中仅含溴约 <b>65 g</b>。海水晒盐后得到的<b>苦卤</b>，Br⁻ 浓度约 <b>2 g/L</b>，比海水高几十倍。溴（Br₂）是<b>深红棕色液体</b>，沸点 <b>58.8 °C</b>，常温下<b>易挥发</b>；溶解在水中的溴可以被<b>热空气带出</b>。
     </div>
 
@@ -850,10 +956,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       </div>
       <iframe data-src="3d-embed.html?run=1" data-defer loading="lazy" title="3D 提溴工厂全景"></iframe>
       <div class="mfoot">
-        全厂按工艺顺序：取水泵房（海水含溴 ≈ 65 mg/L）→ 盐田·卤水池（晒盐 → 苦卤）→ 氯化器（Cl₂ + 2Br⁻ = 2Cl⁻ + Br₂）
-        → 空气吹出塔（溴易挥发）→ SO₂ 吸收塔（富集溴）→ 氧化器（Cl₂ + 2HBr = 2HCl + Br₂）
-        → 蒸馏塔（80–90 °C，水蒸气）→ 冷凝器（溴蒸气 → 液溴）→ 溴水分离器（液溴沉在下层）
-        → 干燥·精馏（浓硫酸除水、除氯）→ 液溴罐区（水封储存）。
+        全厂工艺流程：取水泵房 → 盐田·卤水池 → 氧化器 → 空气吹出塔 → SO₂ 吸收塔 → 氧化器 → 蒸馏塔 → 冷凝器 → 溴水分离器 → 干燥·精馏 → 液溴罐区。
       </div>
     </div>
 
@@ -877,50 +980,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       因此通氯之前，先用硫酸把卤水酸化到 <span class="hl">pH ≈ 3.5</span>：H⁺ 增大使下列两个平衡<b>向左</b>移动，
       让 Br₂ 以单质形式留在溶液中，同时提高 Cl₂ 的利用率。
     </p>
-
-    <!-- 微观：平衡 -->
-    <div class="micro">
-      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-        <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：酸性增强 → 平衡左移 → Br₂ 以单质形式留存</text>
-        <!-- 左：碱性 -->
-        <rect x="40" y="42" width="270" height="132" rx="10" fill="#f2f7ec" stroke="#c7d9b3" stroke-width="1"/>
-        <text x="175" y="66" text-anchor="middle" font-size="12" fill="#4a6b35" font-weight="700">pH 较高（碱性）</text>
-        <circle cx="92" cy="106" r="13" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.4"/>
-        <text x="92" y="110" text-anchor="middle" font-size="9" fill="#3730a3" font-weight="700">HBr</text>
-        <circle cx="132" cy="128" r="13" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.4"/>
-        <text x="132" y="132" text-anchor="middle" font-size="9" fill="#3730a3" font-weight="700">HBrO</text>
-        <circle cx="180" cy="102" r="13" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.4"/>
-        <text x="180" y="106" text-anchor="middle" font-size="9" fill="#3730a3" font-weight="700">HBr</text>
-        <circle cx="222" cy="130" r="13" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.4"/>
-        <text x="222" y="134" text-anchor="middle" font-size="9" fill="#3730a3" font-weight="700">HBrO</text>
-        <circle cx="262" cy="104" r="13" fill="#ffe3d4" stroke="#f0a070" stroke-width="1.4"/>
-        <text x="262" y="108" text-anchor="middle" font-size="9" fill="#c2410c" font-weight="700">Br₂</text>
-        <text x="175" y="164" text-anchor="middle" font-size="10.5" fill="#5d6b82">Br₂ 被水消耗 → 提取率低</text>
-        <!-- 箭头 -->
-        <path d="M318 108 h32" stroke="#13203a" stroke-width="2.2" marker-end="url(#ar5)"/>
-        <text x="334" y="94" text-anchor="middle" font-size="11" fill="#c2410c" font-weight="700">＋H⁺</text>
-        <!-- 右：酸性 -->
-        <rect x="362" y="42" width="278" height="132" rx="10" fill="#fdf2e9" stroke="#eccdb0" stroke-width="1"/>
-        <text x="501" y="66" text-anchor="middle" font-size="12" fill="#b45309" font-weight="700">pH ≈ 3.5（酸化后）</text>
-        <circle cx="412" cy="102" r="13" fill="#ffe3d4" stroke="#f0a070" stroke-width="1.4"/>
-        <text x="412" y="106" text-anchor="middle" font-size="9" fill="#c2410c" font-weight="700">Br₂</text>
-        <circle cx="452" cy="128" r="13" fill="#ffe3d4" stroke="#f0a070" stroke-width="1.4"/>
-        <text x="452" y="132" text-anchor="middle" font-size="9" fill="#c2410c" font-weight="700">Br₂</text>
-        <circle cx="496" cy="104" r="13" fill="#ffe3d4" stroke="#f0a070" stroke-width="1.4"/>
-        <text x="496" y="108" text-anchor="middle" font-size="9" fill="#c2410c" font-weight="700">Br₂</text>
-        <circle cx="540" cy="128" r="13" fill="#ffe3d4" stroke="#f0a070" stroke-width="1.4"/>
-        <text x="540" y="132" text-anchor="middle" font-size="9" fill="#c2410c" font-weight="700">Br₂</text>
-        <circle cx="588" cy="102" r="13" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.4"/>
-        <text x="588" y="106" text-anchor="middle" font-size="9" fill="#3730a3" font-weight="700">HBr</text>
-        <text x="501" y="164" text-anchor="middle" font-size="10.5" fill="#5d6b82">Br₂ 以单质形式大量留存</text>
-        <defs>
-          <marker id="ar5" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-            <path d="M0,0 L7,3.2 L0,6.4 Z" fill="#13203a"/>
-          </marker>
-        </defs>
-      </svg>
-      <div class="cap">平衡：Br₂ + H₂O ⇌ HBr + HBrO。H⁺ 浓度增大，平衡左移，Br₂ 保留在溶液中</div>
-    </div>
 
     <!-- 互动：pH 模拟 -->
     <div class="sim" id="sim2">
@@ -1134,10 +1193,10 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 
     <div class="upl" data-task="bromine-enrichment">
       <div class="prompt">
-        请在学习单上写出：① SO₂ 吸收 Br₂ 的化学方程式 ② 再次通 Cl₂ 氧化 HBr 的化学方程式，写完拍照上传。
+        请在学习单上写出：① SO₂ 吸收 Br₂ 的离子方程式 ② 再次通 Cl₂ 氧化 HBr 的离子方程式，写完拍照上传。
       </div>
       <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传化学方程式</button>
+      <button class="upl-btn" type="button">📷 拍照 / 上传离子方程式</button>
       <div class="upl-preview"></div>
     </div>
 
@@ -1302,10 +1361,10 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 
     <div class="upl" data-task="bromine-tail">
       <div class="prompt">
-        请在学习单上写出「尾气中 Br₂ 用 NaOH 溶液吸收」的化学方程式，写完拍照上传。
+        请在学习单上写出「尾气中 Br₂ 用 NaOH 溶液吸收」的离子方程式，写完拍照上传。
       </div>
       <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传化学方程式</button>
+      <button class="upl-btn" type="button">📷 拍照 / 上传离子方程式</button>
       <div class="upl-preview"></div>
     </div>
 
@@ -1503,7 +1562,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   "use strict";
 
   /* ========== 视图切换（顶部菜单 / 小菜单 / 按钮 / 键盘） ========== */
-  var viewSeq = ["m0","m1a","m1b","m1c","m2a","m2b","m2c","m2d","m3","m4"];
+  var viewSeq = ["m0","m1a","m1b","m1c","m1d","m2a","m2b","m2c","m2d","m3","m4"];
   var modIds = ["m0","m1","m2","m3","m4"];
 
   function modOf(id){ return id.length > 2 ? id.slice(0, 2) : id; }
@@ -1744,6 +1803,31 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   if (btnTrial) btnTrial.addEventListener("click", runTrial);
   var btnTrialReset = document.getElementById("btnTrialReset");
   if (btnTrialReset) btnTrialReset.addEventListener("click", resetTrial);
+
+  /* ========== 选择题 ========== */
+  document.querySelectorAll(".quiz-item").forEach(function(item){
+    var answer = parseInt(item.getAttribute("data-answer"), 10);
+    var opts = item.querySelectorAll(".opt");
+    var fb = item.querySelector(".feedback");
+    if (!opts.length || !fb) return;
+    opts.forEach(function(opt, oi){
+      opt.addEventListener("click", function(){
+        if (item.classList.contains("locked")) return;
+        item.classList.add("locked");
+        opt.classList.add("sel");
+        if (oi === answer) {
+          opt.classList.add("correct");
+          fb.className = "feedback ok show";
+          fb.textContent = "✔ 正确：海带灰含碳酸钾等，浸取液呈碱性，所以氧化前要先加硫酸酸化——酸性条件下，氧化剂的氧化性更强，生成的 I₂ 也更稳定。";
+        } else {
+          opt.classList.add("wrong");
+          if (opts[answer]) opts[answer].classList.add("correct");
+          fb.className = "feedback no show";
+          fb.textContent = "✘ 再想想：海带灰浸取液本身呈碱性；氧化前应加硫酸酸化，酸性条件下氧化剂的氧化性更强。";
+        }
+      });
+    });
+  });
 
   /* ========== 复制 ========== */
   function fallbackCopy(text){

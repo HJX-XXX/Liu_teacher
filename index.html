@@ -956,7 +956,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       </div>
       <iframe data-src="3d-embed.html?run=1" data-defer loading="lazy" title="3D 提溴工厂全景"></iframe>
       <div class="mfoot">
-        全厂工艺流程：取水泵房 → 盐田·卤水池 → 氧化器 → 空气吹出塔 → SO₂ 吸收塔 → 氧化器 → 蒸馏塔 → 冷凝器 → 溴水分离器 → 干燥·精馏 → 液溴罐区。
+        全厂工艺流程：取水泵房 → 盐田·卤水池 → 酸化器 → 氧化器 → 空气吹出塔 → SO₂ 吸收塔 → 氧化器 → 蒸馏塔 → 冷凝器 → 溴水分离器 → 干燥·精馏 → 液溴罐区。
       </div>
     </div>
 
@@ -1078,11 +1078,16 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <p>
       氧化后的卤水里 Br₂ 浓度仍然很低，直接蒸馏能耗巨大。工业上用"吹出—吸收—再氧化"三步<b>富集</b>：
     </p>
-    <div class="flow">
-      <div class="step ph">空气吹出</div><div class="arr">→</div>
-      <div class="step ox">SO₂ 吸收</div><div class="arr">→</div>
-      <div class="step ox">再通 Cl₂ 氧化</div><div class="arr">→</div>
-      <div class="step">高浓度 Br₂ 溶液</div>
+    <div class="modelrow">
+      <div class="mcap" style="background:#c2410c"><span class="m1">Cl₂ 氧化</span><span class="m2">Br⁻ → Br₂</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#2f9e6e"><span class="m1">空气吹出</span><span class="m2">Br₂ 易挥发</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#e07b28"><span class="m1">SO₂ 吸收还原</span><span class="m2">Br₂ → HBr</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#c2410c"><span class="m1">Cl₂ 再氧化</span><span class="m2">HBr → Br₂</span></div>
+      <div class="marr">→</div>
+      <div class="mcap" style="background:#2f9e6e"><span class="m1">高浓度 Br₂ 溶液</span></div>
     </div>
 
     <!-- 微观：吹出 -->
@@ -1200,28 +1205,92 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       <div class="upl-preview"></div>
     </div>
 
-    <!-- 互动：富集计算 -->
+    <!-- 图解：富集四步曲 -->
     <div class="sim" id="sim3">
-      <div class="sim-t">互动 · 富集倍数计算器</div>
-      <p class="guide">
-        拖动滑块，感受"吹出—吸收—再氧化"的富集效果。
-        想一想：为什么富集后蒸馏的能耗会大大降低？
-      </p>
-      <div class="slider-row">
-        <label>富集倍数</label>
-        <input type="range" id="enrSlider" min="1" max="2000" step="1" value="800">
-        <div class="val" id="enrVal">× 800</div>
-      </div>
-      <div class="enr-grid">
-        <div class="e a"><div class="lbl">吹出气中 Br₂</div><div class="big" id="enrRaw">1.0</div><div class="u">相对浓度</div></div>
-        <div class="e b"><div class="lbl">吸收后 HBr</div><div class="big" id="enrMid">—</div><div class="u">相对浓度</div></div>
-        <div class="e c"><div class="lbl">再氧化后 Br₂</div><div class="big" id="enrHigh">800</div><div class="u">相对浓度</div></div>
-      </div>
-      <div class="enr-bar">
-        <i class="raw" id="barRaw" style="width:8%"></i>
-        <i class="prod" id="barProd" style="width:80%"></i>
-      </div>
-      <div class="viz" style="padding:8px"><div class="viz-cap">左段＝未富集时的浓度　右段＝富集后的浓度</div></div>
+      <div class="sim-t">图解 · 富集四步曲：同量的溴，越来越少的水</div>
+      <svg viewBox="0 0 680 252" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+        <!-- ① Cl2 氧化 -->
+        <rect x="27" y="4" width="132" height="44" rx="10" fill="#c2410c"/>
+        <text x="93" y="22" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">① Cl₂ 氧化</text>
+        <text x="93" y="39" font-size="10.5" fill="#ffe1d2" text-anchor="middle">Br⁻ → Br₂</text>
+        <rect x="48" y="64" width="90" height="122" rx="10" fill="#dbeafe" stroke="#93b8f8" stroke-width="1.5"/>
+        <circle cx="66" cy="92" r="4.5" fill="#93b8f8"/><circle cx="96" cy="84" r="4.5" fill="#93b8f8"/>
+        <circle cx="120" cy="100" r="4.5" fill="#93b8f8"/><circle cx="62" cy="124" r="4.5" fill="#93b8f8"/>
+        <circle cx="92" cy="118" r="4.5" fill="#93b8f8"/><circle cx="122" cy="132" r="4.5" fill="#93b8f8"/>
+        <circle cx="70" cy="156" r="4.5" fill="#93b8f8"/><circle cx="108" cy="162" r="4.5" fill="#93b8f8"/>
+        <circle cx="72" cy="104" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="112" cy="82" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="66" cy="146" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="118" cy="156" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="92" cy="98" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="106" cy="98" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="90" cy="172" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="104" cy="172" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <text x="93" y="206" font-size="11" fill="#5d6b82" text-anchor="middle">Br⁻ 变成 Br₂</text>
+        <text x="93" y="222" font-size="11" fill="#5d6b82" text-anchor="middle">2 个 Br⁻ → 1 个 Br₂</text>
+
+        <path d="M167 125 L183 125" stroke="#8a9bb0" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="191,125 179,119 179,131" fill="#8a9bb0"/>
+
+        <!-- ② 空气吹出 -->
+        <rect x="192" y="4" width="132" height="44" rx="10" fill="#2f9e6e"/>
+        <text x="258" y="22" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">② 空气吹出</text>
+        <text x="258" y="39" font-size="10.5" fill="#d7f5e7" text-anchor="middle">Br₂ 易挥发</text>
+        <circle cx="226" cy="70" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="240" cy="70" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="276" cy="64" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="290" cy="64" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="232" cy="96" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="246" cy="96" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="282" cy="92" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="296" cy="92" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <path d="M233 116 L233 108" stroke="#8a9bb0" stroke-width="2.2"/>
+        <path d="M283 112 L283 104" stroke="#8a9bb0" stroke-width="2.2"/>
+        <rect x="213" y="120" width="90" height="66" rx="10" fill="#dbeafe" stroke="#93b8f8" stroke-width="1.5"/>
+        <circle cx="231" cy="142" r="4.5" fill="#93b8f8"/><circle cx="261" cy="136" r="4.5" fill="#93b8f8"/>
+        <circle cx="285" cy="150" r="4.5" fill="#93b8f8"/><circle cx="229" cy="166" r="4.5" fill="#93b8f8"/>
+        <circle cx="262" cy="162" r="4.5" fill="#93b8f8"/><circle cx="288" cy="174" r="4.5" fill="#93b8f8"/>
+        <text x="258" y="206" font-size="11" fill="#5d6b82" text-anchor="middle">Br₂ 飞进空气</text>
+        <text x="258" y="222" font-size="11" fill="#5d6b82" text-anchor="middle">水留在原处</text>
+
+        <path d="M335 125 L351 125" stroke="#8a9bb0" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="359,125 347,119 347,131" fill="#8a9bb0"/>
+
+        <!-- ③ SO2 吸收还原 -->
+        <rect x="357" y="4" width="132" height="44" rx="10" fill="#e07b28"/>
+        <text x="423" y="22" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">③ SO₂ 吸收还原</text>
+        <text x="423" y="39" font-size="10.5" fill="#ffedd8" text-anchor="middle">Br₂ → HBr</text>
+        <rect x="387" y="112" width="72" height="74" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+        <circle cx="403" cy="132" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="425" cy="128" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="443" cy="136" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="398" cy="152" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="419" cy="150" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="441" cy="158" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="406" cy="174" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="432" cy="176" r="6.5" fill="#e07b28" stroke="#b45309" stroke-width="1.2"/>
+        <text x="423" y="206" font-size="11" fill="#5d6b82" text-anchor="middle">Br₂ 与 SO₂ 反应变 HBr</text>
+        <text x="423" y="222" font-size="11" fill="#5d6b82" text-anchor="middle">1 个 Br₂ → 2 个 Br⁻</text>
+
+        <path d="M501 125 L517 125" stroke="#8a9bb0" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="525,125 513,119 513,131" fill="#8a9bb0"/>
+
+        <!-- ④ Cl2 再氧化 -->
+        <rect x="522" y="4" width="132" height="44" rx="10" fill="#c2410c"/>
+        <text x="588" y="22" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">④ Cl₂ 再氧化</text>
+        <text x="588" y="39" font-size="10.5" fill="#ffe1d2" text-anchor="middle">HBr → Br₂</text>
+        <rect x="552" y="112" width="72" height="74" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+        <circle cx="572" cy="140" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="586" cy="140" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="608" cy="134" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="622" cy="134" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="576" cy="168" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="590" cy="168" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="612" cy="172" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <circle cx="626" cy="172" r="6.5" fill="#8b3f1d" stroke="#5f2a10" stroke-width="1.2"/>
+        <text x="588" y="206" font-size="11" fill="#5d6b82" text-anchor="middle">HBr 再变回 Br₂</text>
+        <text x="588" y="222" font-size="11" fill="#5d6b82" text-anchor="middle">2 个 Br⁻ → 1 个 Br₂</text>
+      </svg>
     </div>
   </div>
 
@@ -1330,19 +1399,24 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 
     <!-- 微观：分层 -->
     <div class="micro">
-      <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
         <text x="340" y="22" text-anchor="middle" font-size="13" fill="#13203a" font-weight="700">微观视角：液溴密度大，在下层；溴水在上层，返回蒸馏塔</text>
-        <!-- 容器 -->
-        <rect x="150" y="46" width="180" height="112" rx="8" fill="#f8fafd" stroke="#93a8c2" stroke-width="1.5"/>
-        <rect x="150" y="46" width="180" height="46" fill="#93b8f8" opacity=".5"/>
-        <rect x="150" y="112" width="180" height="46" fill="#7c2d12" opacity=".7"/>
-        <text x="240" y="76" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="700">上层：溴水（浅黄色）</text>
-        <text x="240" y="142" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">下层：粗溴（深红棕色）</text>
-        <!-- 右侧说明 -->
-        <rect x="378" y="52" width="262" height="100" rx="10" fill="#f4f8fd" stroke="#c9d8ea" stroke-width="1"/>
-        <text x="508" y="80" text-anchor="middle" font-size="12" fill="#22314d">液溴密度 ≈ 3.12 g/cm³ ＞ 水</text>
-        <text x="508" y="104" text-anchor="middle" font-size="11" fill="#5d6b82">工业分液得到粗溴，上层溴水回流</text>
-        <text x="508" y="128" text-anchor="middle" font-size="11" fill="#5d6b82">浓硫酸干燥 → 精馏除氯 → 高纯液溴</text>
+        <!-- 储罐 -->
+        <rect x="86" y="46" width="170" height="140" rx="14" fill="#ffffff" stroke="#93a8c2" stroke-width="2"/>
+        <rect x="99" y="59" width="144" height="58" rx="6" fill="#f0d878"/>
+        <rect x="99" y="125" width="144" height="48" rx="6" fill="#8b3f1d"/>
+        <!-- 标注 -->
+        <rect x="292" y="72" width="14" height="14" rx="4" fill="#f0d878"/>
+        <text x="316" y="84" font-size="13" fill="#17293f" font-weight="700">上层：溴水（浅黄色）</text>
+        <text x="316" y="104" font-size="11" fill="#5d6b82">返回蒸馏塔回收</text>
+        <rect x="292" y="134" width="14" height="14" rx="4" fill="#8b3f1d"/>
+        <text x="316" y="146" font-size="13" fill="#17293f" font-weight="700">下层：粗溴（深红棕色）</text>
+        <text x="316" y="166" font-size="11" fill="#5d6b82">密度 3.12 g/cm³，沉在下层</text>
+        <!-- 精制 -->
+        <rect x="512" y="66" width="152" height="100" rx="10" fill="#f4f8fd" stroke="#c9d8ea" stroke-width="1"/>
+        <text x="588" y="92" text-anchor="middle" font-size="11.5" fill="#22314d" font-weight="700">下一步 · 精制</text>
+        <text x="588" y="116" text-anchor="middle" font-size="11" fill="#5d6b82">浓硫酸干燥 → 除水</text>
+        <text x="588" y="138" text-anchor="middle" font-size="11" fill="#5d6b82">精馏除氯 → ≥99.5%</text>
       </svg>
     </div>
 
@@ -1642,23 +1716,6 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   if (phSlider) {
     phSlider.addEventListener("input", function(){ renderPH(parseFloat(phSlider.value)); });
     renderPH(8);
-  }
-
-  /* ========== 互动：富集计算器 ========== */
-  var enrSlider = document.getElementById("enrSlider");
-  function renderEnr(k){
-    if (!enrSlider) return;
-    document.getElementById("enrVal").textContent = "× " + k;
-    document.getElementById("enrRaw").textContent = "1.0";
-    document.getElementById("enrMid").textContent = (k * 0.5).toFixed(k > 20 ? 0 : 1);
-    document.getElementById("enrHigh").textContent = k >= 100 ? (k / 1000).toFixed(1) + "×10³" : String(k);
-    var rawPct = Math.max(2, 100 / (k + 1));
-    document.getElementById("barRaw").style.width = rawPct + "%";
-    document.getElementById("barProd").style.width = (100 - rawPct) + "%";
-  }
-  if (enrSlider) {
-    enrSlider.addEventListener("input", function(){ renderEnr(parseInt(enrSlider.value, 10)); });
-    renderEnr(800);
   }
 
   /* ========== 互动：蒸馏温度 ========== */

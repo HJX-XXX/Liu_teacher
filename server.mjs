@@ -12,12 +12,23 @@ db.exec(`PRAGMA journal_mode=WAL;
   CREATE TABLE IF NOT EXISTS photos (
     id TEXT PRIMARY KEY, grp INTEGER NOT NULL, task TEXT NOT NULL,
     created INTEGER NOT NULL, image BLOB NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS answers (
+    qid TEXT NOT NULL, grp INTEGER NOT NULL, choice TEXT NOT NULL, updated INTEGER NOT NULL,
+    PRIMARY KEY (qid, grp)
   )`);
 const insert = db.prepare('INSERT OR IGNORE INTO photos VALUES (?, ?, ?, ?, ?)');
 const find = db.prepare('SELECT image FROM photos WHERE id=?');
 const receipt = db.prepare('SELECT grp, task FROM photos WHERE id=?');
 const list = db.prepare('SELECT id, grp AS "group", task, created FROM photos ORDER BY created DESC, rowid DESC');
 const deletePhotos = db.prepare('DELETE FROM photos WHERE id IN (SELECT value FROM json_each(?))');
+const upsertAnswer = db.prepare(`INSERT INTO answers (qid, grp, choice, updated) VALUES (?, ?, ?, ?)
+  ON CONFLICT(qid, grp) DO UPDATE SET choice=excluded.choice, updated=excluded.updated`);
+const listAnswers = db.prepare('SELECT qid, grp AS "group", choice, updated FROM answers ORDER BY qid, grp');
+const clearAnswers = db.prepare('DELETE FROM answers');
+const questionIds = new Set([
+  'acid-strength', 'iodine-role', 'trial-yield', 'trial-profit'
+]);
 const tasks = {
   'bromine-flowchart': '苦卤提溴 · 流程箭头图',
   'iodine-prep': '浸取液准备 · 方程式与答案', 'iodine-oxidants': '三种氧化剂 · 方程式表格',
@@ -61,8 +72,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     const origin = req.headers.origin;
-    const upload = pathname === '/api/photos' && ['POST','OPTIONS'].includes(req.method);
-    if (origin && upload) {
+    const crossPost = (pathname === '/api/photos' || pathname === '/api/answers') && ['POST','OPTIONS'].includes(req.method);
+    if (origin && crossPost) {
       if (origin !== process.env.STUDENT_ORIGIN && new URL(origin).host !== req.headers.host) fail(403, '来源未开放');
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
@@ -87,6 +98,18 @@ const server = http.createServer(async (req, res) => {
         if (previous.grp !== group || previous.task !== task) fail(409, '提交编号冲突');
       }
       return json(res, 200, { id });
+    }
+    if (req.method === 'POST' && pathname === '/api/answers') {
+      if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, '需要 JSON 格式');
+      const payload = await body(req, 4096);
+      let data;
+      try { data = JSON.parse(payload); } catch { fail(400, '请求格式有误'); }
+      const group = Number(data.group), { qid, choice } = data;
+      if (!Number.isInteger(group) || group < 1 || group > 99) fail(400, '无效的组号');
+      if (!questionIds.has(qid)) fail(400, '无效的题目');
+      if (typeof choice !== 'string' || !choice.trim() || choice.length > 40) fail(400, '无效的选择');
+      upsertAnswer.run(qid, group, choice.trim(), Date.now());
+      return json(res, 200, { ok: true });
     }
     const cookie = (req.headers.cookie || '').match(/(?:^|;\s*)teacher=([a-f0-9]{64})(?:;|$)/)?.[1];
     const cookieFlags = '; Path=/; HttpOnly; SameSite=Strict' + (process.env.COOKIE_SECURE === '1' ? '; Secure' : '');
@@ -129,6 +152,11 @@ const server = http.createServer(async (req, res) => {
       if (!row) fail(404, '照片不存在');
       res.setHeader('Content-Type', 'image/jpeg');
       return res.end(row.image);
+    }
+    if (pathname === '/api/answers' && (req.method === 'GET' || req.method === 'DELETE')) {
+      if (!(sessions.get(cookie) > Date.now())) fail(401, '请登录');
+      if (req.method === 'DELETE') return json(res, 200, { cleared: clearAnswers.run().changes });
+      return json(res, 200, listAnswers.all());
     }
     fail(404, '地址不存在');
   } catch (error) {

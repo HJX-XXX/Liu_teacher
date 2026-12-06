@@ -6,82 +6,178 @@
 <style>
 *{box-sizing:border-box}body{background:#eef4f3;color:#153e41;font:16px/1.55 system-ui,sans-serif;margin:0}header{background:#143f47;color:white;padding:20px max(5vw,16px)}header small{color:#abd4d2}h1{margin:4px 0;font-size:clamp(24px,5vw,34px)}main{max-width:1180px;margin:28px auto;padding:0 18px}.panel,figure{background:white;border:1px solid #cddedb;border-radius:12px;padding:18px}form{max-width:400px}label,input{display:block}input,button{font:inherit;border:1px solid #abc4c0;border-radius:7px;padding:8px 13px}input{margin:8px 0 14px;width:100%}button{cursor:pointer;background:#146965;color:white}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}figure{margin:0;padding:12px}figure img{background:#edf2f2;width:100%;height:175px;object-fit:contain;border-radius:6px}figcaption span,time{display:block}time{font-size:13px;color:#4b6868}#message{min-height:1.5em}
 .bar,.photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.photo-actions{justify-content:space-between;margin-top:12px}.photo-actions label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.photo-actions input{width:18px;height:18px;margin:0;accent-color:#146965}.delete{background:white;color:#983c30;border-color:#ccaba6}.delete:disabled{opacity:.45;cursor:default}.bar #count{margin-right:auto}#result:empty{display:none}
+.section-title{font-size:20px;margin:30px 0 6px}.section-note{font-size:13px;color:#4b6868;margin:0 0 14px}
+.tally-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.tally{background:white;border:1px solid #cddedb;border-radius:12px;padding:16px}
+.tally h3{margin:0 0 4px;font-size:15.5px;line-height:1.6}
+.tally .meta{font-size:12.5px;color:#4b6868;margin:0 0 10px}
+.tally .field-label{font-size:12.5px;font-weight:800;color:#2c5c60;margin:12px 0 6px}
+.opt-row{margin:8px 0}
+.opt-top{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.5}
+.opt-key{flex:none;width:22px;height:22px;border-radius:6px;background:#dde5f0;color:#41566b;font:700 11px/22px Consolas,monospace;text-align:center}
+.opt-key.right{background:#14a37f;color:#fff}
+.opt-top .txt{flex:1;min-width:0}
+.opt-top .n{flex:none;font-weight:800;color:#146965}
+.tag-right{flex:none;font-size:10.5px;background:rgba(20,163,127,.15);color:#0c7a56;border-radius:999px;padding:2px 8px;font-weight:700}
+.tbar{height:8px;background:#e7eeed;border-radius:999px;overflow:hidden;margin:5px 0 4px}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#2f9e8f,#146965);border-radius:999px;min-width:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font-size:11px;background:#eef4f3;border:1px solid #cddedb;border-radius:999px;padding:2px 8px;color:#2c5c60}
+.photo-group{margin:20px 0}
+.photo-group h3{font-size:16px;margin:0 0 10px}
+.photo-group h3 span{font-size:12.5px;font-weight:600;color:#4b6868;margin-left:8px}
+.empty-note{color:#4b6868;font-size:14px}
 </style></head>
 <body><header><small>海洋资源学习工坊</small><h1>教师专用管理端</h1></header><main>
 <form class="panel" hidden><label for="password">教师密码</label><input id="password" type="password" autocomplete="current-password" required><button>登录</button></form>
-<div id="board" hidden><div class="bar"><strong id="count"></strong><button id="delete-selected" class="delete" disabled>删除所选照片</button><button id="logout">退出登录</button></div><p id="result" role="status"></p></div>
-<p id="message" role="status"></p><div class="gallery"></div></main>
+<div id="board" hidden>
+  <div class="bar"><strong id="count"></strong><button id="clear-answers" class="delete">清空答题数据</button><button id="delete-selected" class="delete" disabled>删除所选照片</button><button id="logout">退出登录</button></div>
+  <p id="result" role="status"></p>
+  <h2 class="section-title">选择结果汇总</h2>
+  <p class="section-note">每道题一个汇总卡：横条为各选项被选人数，下方标注具体是哪些组。学生改动选择后以最后一次为准。</p>
+  <div id="tally" class="tally-grid"></div>
+  <h2 class="section-title">学生上传照片</h2>
+  <p class="section-note">按题目分组展示，点图片可查看原图。</p>
+  <div id="photos"></div>
+</div>
+<p id="message" role="status"></p></main>
 <script>
 const form = document.querySelector('form'), board = document.querySelector('#board');
-const gallery = document.querySelector('.gallery'), message = document.querySelector('#message');
-let signature = '', generation = 0, busy = false;
+const photos = document.querySelector('#photos'), message = document.querySelector('#message');
+const tally = document.querySelector('#tally');
+let signature = null, answerSignature = null, generation = 0, busy = false;
 const selected = new Set();
 const bulk = document.querySelector('#delete-selected'), result = document.querySelector('#result');
 const logout = document.querySelector('#logout');
+const clearAnswers = document.querySelector('#clear-answers');
 let deleting = false;
-function updateSelection() {
-  bulk.disabled = deleting || !selected.size;
-  bulk.textContent = selected.size ? '删除所选（' + selected.size + ' 张）' : '删除所选照片';
-}
-async function removePhotos(ids, description) {
-  if (deleting || !ids.length || !window.confirm('确定删除' + description + '吗？删除后无法恢复。')) return;
-  generation++;
-  deleting = true; gallery.inert = true; logout.disabled = true;
-  updateSelection(); result.textContent = '正在删除…';
-  try {
-    const res = await fetch('/api/photos', {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids })
-    });
-    if (res.status === 401) { signedOut(); message.textContent = '请重新登录。'; return; }
-    if (!res.ok) throw Error();
-    const { deleted } = await res.json();
-    const removed = new Set(ids);
-    for (const id of removed) selected.delete(id);
-    for (const card of [...gallery.children]) if (removed.has(card.dataset.id)) card.remove();
-    document.querySelector('#count').textContent = '已收到 ' + gallery.childElementCount + ' 张照片';
-    signature = null;
-    result.textContent = deleted ? '已删除 ' + deleted + ' 张照片。' : '所选照片已被删除。';
-  } catch {
-    result.textContent = '未能确认删除结果，请检查网络后刷新。';
-  } finally {
-    deleting = false; gallery.inert = false; logout.disabled = false; updateSelection();
-    if (!board.hidden) refresh();
-  }
-}
-bulk.onclick = () => removePhotos([...selected], '选中的 ' + selected.size + ' 张照片');
-function signedOut() {
-  generation++;
-  board.hidden = true; form.hidden = false;
-  gallery.replaceChildren(); signature = ''; form.reset();
-  selected.clear(); updateSelection(); result.textContent = '';
-}
-async function refresh() {
-  if (busy || deleting) return;
-  busy = true;
-  const current = generation;
-  try {
-    const res = await fetch('/api/photos');
-    if (current !== generation) return;
-    if (res.status === 401) {
-      signedOut(); message.textContent = ''; return;
+
+const QUESTIONS = [
+  { qid:'acid-strength', title:'酸化条件 · 酸性过强会带来什么问题？（不定项）', where:'提溴 · 酸化与条件',
+    multi:true,
+    options:[['A','只是多用一点硫酸，没有别的的影响'], ['B','会腐蚀设备'], ['C','还可能把 Br⁻ 进一步氧化，损失 Br₂'], ['D','会让 Br₂ 的溶解度增大，便于提取']],
+    answer:['B','C'] },
+  { qid:'iodine-role', title:'提碘 · I⁻ → I₂ 需加入的物质类型', where:'提碘 · 氧化剂选择',
+    options:[['氧化剂','氧化剂'], ['还原剂','还原剂']], answer:['氧化剂'] },
+  { qid:'exp-h2o2', title:'氧化剂实验 · 10% H₂O₂', where:'提碘 · 三种氧化剂对比',
+    fields:[
+      {qid:'exp-h2o2-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['是']},
+      {qid:'exp-h2o2-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
+    ]},
+  { qid:'exp-cl2', title:'氧化剂实验 · 新制氯水', where:'提碘 · 三种氧化剂对比',
+    fields:[
+      {qid:'exp-cl2-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['是']},
+      {qid:'exp-cl2-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
+    ]},
+  { qid:'exp-kmno4', title:'氧化剂实验 · 0.005 mol/L KMnO₄', where:'提碘 · 三种氧化剂对比',
+    fields:[
+      {qid:'exp-kmno4-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['否']},
+      {qid:'exp-kmno4-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
+    ]},
+  { qid:'trial-ph', title:'厂长试炼 · 酸化 pH', where:'厂长试炼 · 工艺条件',
+    options:[['1.0','pH 1.0'], ['3.5','pH 3.5'], ['7','pH 7'], ['9','pH 9']], answer:['3.5'] },
+  { qid:'trial-cl2', title:'厂长试炼 · Cl₂ 用量（理论量倍数）', where:'厂长试炼 · 工艺条件',
+    options:[['0.5','0.5 倍'], ['1.1','1.1 倍'], ['2.0','2.0 倍'], ['3.0','3.0 倍']], answer:['1.1'] },
+  { qid:'trial-gas', title:'厂长试炼 · 气液比（空气 : 卤水）', where:'厂长试炼 · 工艺条件',
+    options:[['30','30 : 1'], ['80','80 : 1'], ['150','150 : 1'], ['300','300 : 1']], answer:['150'] },
+  { qid:'trial-abs', title:'厂长试炼 · 吸收剂', where:'厂长试炼 · 工艺条件',
+    options:[['so2','SO₂ 水溶液'], ['na2co3','纯碱溶液'], ['direct','直接蒸馏']], answer:['so2'] },
+  { qid:'trial-temp', title:'厂长试炼 · 蒸馏温度（溴沸点 58.8 °C）', where:'厂长试炼 · 工艺条件',
+    options:[['60','60 °C'], ['85','85 °C'], ['100','100 °C'], ['115','115 °C']], answer:['85'] },
+  { qid:'trial-store', title:'厂长试炼 · 储存方式', where:'厂长试炼 · 工艺条件',
+    options:[['open','敞口放置'], ['seal','水封＋玻璃塞＋棕色瓶'], ['rubber','橡胶塞密封'], ['iron','铁罐常温']], answer:['seal'] }
+];
+
+function renderBar(parent, optionList, answerKeys, answerCounts) {
+  const max = Math.max(1, ...optionList.map(([k]) => answerCounts[k] ? answerCounts[k].count : 0));
+  optionList.forEach(([key, label], idx) => {
+    const info = answerCounts[key] || { count: 0, groups: [] };
+    const row = document.createElement('div'); row.className = 'opt-row';
+    const top = document.createElement('div'); top.className = 'opt-top';
+    const mark = document.createElement('span'); mark.className = 'opt-key' + (answerKeys.includes(key) ? ' right' : '');
+    mark.textContent = 'ABCDEFGH'[idx] || String(idx + 1);
+    const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = label;
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = info.count + ' 人';
+    top.append(mark, txt, n);
+    if (answerKeys.includes(key)) {
+      const tag = document.createElement('span'); tag.className = 'tag-right'; tag.textContent = '参考答案';
+      top.append(tag);
     }
-    if (!res.ok) throw Error();
-    const rows = await res.json();
-    if (current !== generation) return;
-    form.hidden = true; board.hidden = false;
-    message.textContent = rows.length ? '' : '等待学生提交照片。';
-    document.querySelector('#count').textContent = '已收到 ' + rows.length + ' 张照片';
-    const next = rows.map(row => row.id).join(',');
-    if (next === signature) return;
-    signature = next;
-    const visibleIds = new Set(rows.map(row => row.id));
-    for (const id of selected) if (!visibleIds.has(id)) selected.delete(id);
-    updateSelection();
-    gallery.replaceChildren(...rows.map(row => {
+    const bar = document.createElement('div'); bar.className = 'tbar';
+    const fill = document.createElement('i'); fill.style.width = Math.round(info.count / max * 100) + '%';
+    bar.append(fill);
+    row.append(top, bar);
+    if (info.groups.length) {
+      const chips = document.createElement('div'); chips.className = 'chips';
+      for (const g of [...info.groups].sort((a, b) => a - b)) {
+        const chip = document.createElement('span'); chip.textContent = '第 ' + g + ' 组'; chips.append(chip);
+      }
+      row.append(chips);
+    }
+    parent.append(row);
+  });
+}
+
+function renderTally(rows) {
+  const byQid = new Map();
+  for (const row of rows) {
+    if (!byQid.has(row.qid)) byQid.set(row.qid, []);
+    byQid.get(row.qid).push(row);
+  }
+  tally.replaceChildren(...QUESTIONS.map(q => {
+    const card = document.createElement('section'); card.className = 'tally';
+    const h3 = document.createElement('h3'); h3.textContent = q.title;
+    const meta = document.createElement('p'); meta.className = 'meta';
+    const fields = q.fields || [{ qid: q.qid, label: '', options: q.options, answer: q.answer }];
+    const respondents = new Set();
+    for (const f of fields) for (const r of byQid.get(f.qid) || []) respondents.add(r.group);
+    meta.textContent = q.where + ' · 已作答 ' + respondents.size + ' 组';
+    card.append(h3, meta);
+    for (const f of fields) {
+      if (f.label) {
+        const fl = document.createElement('div'); fl.className = 'field-label'; fl.textContent = f.label;
+        card.append(fl);
+      }
+      const counts = {};
+      for (const r of byQid.get(f.qid) || []) {
+        const keys = q.multi ? r.choice.split(',') : [r.choice];
+        for (const key of keys) {
+          const k = key.trim();
+          if (!k) continue;
+          if (!counts[k]) counts[k] = { count: 0, groups: new Set() };
+          counts[k].count++; counts[k].groups.add(r.group);
+        }
+      }
+      renderBar(card, f.options, f.answer || [], counts);
+    }
+    return card;
+  }));
+}
+
+function renderPhotos(rows) {
+  const byTask = new Map();
+  for (const row of rows) {
+    if (!byTask.has(row.task)) byTask.set(row.task, []);
+    byTask.get(row.task).push(row);
+  }
+  if (!rows.length) {
+    const note = document.createElement('p'); note.className = 'empty-note';
+    note.textContent = '等待学生提交照片。';
+    photos.replaceChildren(note);
+    return;
+  }
+  photos.replaceChildren(...[...byTask.entries()].map(([task, list]) => {
+    const section = document.createElement('section'); section.className = 'photo-group';
+    const h3 = document.createElement('h3');
+    h3.textContent = task;
+    const n = document.createElement('span'); n.textContent = list.length + ' 张';
+    h3.append(n);
+    const grid = document.createElement('div'); grid.className = 'gallery';
+    grid.append(...list.map(row => {
       const card = document.createElement('figure'), caption = document.createElement('figcaption');
-      const group = document.createElement('b'), task = document.createElement('span'), when = document.createElement('time');
+      const group = document.createElement('b'), when = document.createElement('time');
       group.textContent = '第 ' + row.group + ' 组';
-      task.textContent = row.task; when.textContent = new Date(row.created).toLocaleString('zh-CN');
+      when.textContent = new Date(row.created).toLocaleString('zh-CN');
       const link = document.createElement('a'), img = new Image();
       link.href = '/api/photos/' + row.id; link.target = '_blank'; link.rel = 'noopener';
       img.src = link.href; img.loading = 'lazy'; img.alt = group.textContent + ' · ' + row.task;
@@ -97,8 +193,93 @@ async function refresh() {
       remove.className = 'delete'; remove.textContent = '删除';
       remove.onclick = () => removePhotos([row.id], group.textContent + '的「' + row.task + '」这张照片');
       actions.append(label, remove);
-      link.append(img); caption.append(group,task,when); card.append(link,caption,actions); return card;
+      link.append(img); caption.append(group, when); card.append(link, caption, actions); return card;
     }));
+    section.append(h3, grid);
+    return section;
+  }));
+}
+
+function updateSelection() {
+  bulk.disabled = deleting || !selected.size;
+  bulk.textContent = selected.size ? '删除所选（' + selected.size + ' 张）' : '删除所选照片';
+}
+async function removePhotos(ids, description) {
+  if (deleting || !ids.length || !window.confirm('确定删除' + description + '吗？删除后无法恢复。')) return;
+  generation++;
+  deleting = true; galleryInert(true); logout.disabled = true;
+  updateSelection(); result.textContent = '正在删除…';
+  try {
+    const res = await fetch('/api/photos', {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids })
+    });
+    if (res.status === 401) { signedOut(); message.textContent = '请重新登录。'; return; }
+    if (!res.ok) throw Error();
+    const { deleted } = await res.json();
+    const removed = new Set(ids);
+    for (const id of removed) selected.delete(id);
+    for (const card of photos.querySelectorAll('figure')) if (removed.has(card.dataset.id)) {
+      card.remove();
+      const section = card.closest('.photo-group');
+      if (section && !section.querySelector('figure')) section.remove();
+    }
+    document.querySelector('#count').textContent = '已收到 ' + photos.querySelectorAll('figure').length + ' 张照片';
+    signature = null;
+    result.textContent = deleted ? '已删除 ' + deleted + ' 张照片。' : '所选照片已被删除。';
+  } catch {
+    result.textContent = '未能确认删除结果，请检查网络后刷新。';
+  } finally {
+    deleting = false; galleryInert(false); logout.disabled = false; updateSelection();
+    if (!board.hidden) refresh();
+  }
+}
+function galleryInert(on) { photos.inert = on; }
+bulk.onclick = () => removePhotos([...selected], '选中的 ' + selected.size + ' 张照片');
+clearAnswers.onclick = async () => {
+  if (!window.confirm('确定清空全部答题汇总数据吗？此操作不影响已上传的照片。')) return;
+  try {
+    const res = await fetch('/api/answers', { method: 'DELETE' });
+    if (res.status === 401) { signedOut(); message.textContent = '请重新登录。'; return; }
+    if (!res.ok) throw Error();
+    answerSignature = null; result.textContent = '答题汇总已清空。';
+    refresh();
+  } catch { result.textContent = '清空失败，请检查网络后重试。'; }
+};
+function signedOut() {
+  generation++;
+  board.hidden = true; form.hidden = false;
+  photos.replaceChildren(); tally.replaceChildren(); signature = null; answerSignature = null; form.reset();
+  selected.clear(); updateSelection(); result.textContent = '';
+}
+async function refresh() {
+  if (busy || deleting) return;
+  busy = true;
+  const current = generation;
+  try {
+    const [photosRes, answersRes] = await Promise.all([fetch('/api/photos'), fetch('/api/answers')]);
+    if (current !== generation) return;
+    if (photosRes.status === 401 || answersRes.status === 401) {
+      signedOut(); message.textContent = ''; return;
+    }
+    if (!photosRes.ok || !answersRes.ok) throw Error();
+    const rows = await photosRes.json();
+    const answers = await answersRes.json();
+    if (current !== generation) return;
+    form.hidden = true; board.hidden = false;
+    message.textContent = rows.length || answers.length ? '' : '等待学生提交选择和照片。';
+    document.querySelector('#count').textContent = '已收到 ' + rows.length + ' 张照片';
+    const next = rows.map(row => row.id).join(',');
+    const nextAnswers = answers.map(a => a.qid + ':' + a.group + ':' + a.choice).join(',');
+    if (nextAnswers !== answerSignature) {
+      answerSignature = nextAnswers;
+      renderTally(answers);
+    }
+    if (next === signature) return;
+    signature = next;
+    const visibleIds = new Set(rows.map(row => row.id));
+    for (const id of selected) if (!visibleIds.has(id)) selected.delete(id);
+    updateSelection();
+    renderPhotos(rows);
   } catch {
     if (current === generation) {
       message.textContent = '连接失败，请检查网络。'; if (board.hidden) form.hidden = false;

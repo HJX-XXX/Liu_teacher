@@ -245,17 +245,32 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 }
 .okbox .t{font-size:11.5px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:3px}
 
-/* ===== 拍照上传（加大 · 醒目 · 加粗） ===== */
+/* ===== 拍照上传 · 按题目的独立模块卡 ===== */
 .upl{
-  background:rgba(240,138,36,.13);border:2.5px solid #e07b28;
-  border-radius:16px;padding:20px 22px;margin:20px 0;
-  box-shadow:0 6px 18px rgba(224,123,40,.2)
+  background:#fff;border:1.5px solid #e8bd92;
+  border-radius:16px;margin:22px 0;overflow:hidden;
+  box-shadow:0 8px 22px rgba(224,123,40,.16)
 }
+.upl-head{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#f08a24,#e07010);color:#fff;
+  padding:13px 20px
+}
+.upl-no{
+  background:rgba(255,255,255,.22);border-radius:999px;
+  padding:4px 13px;font-size:13px;font-weight:800;letter-spacing:1px
+}
+.upl-title{flex:1;min-width:140px;font-size:17.5px;font-weight:800;line-height:1.5}
 .upl-tag{
-  display:inline-block;background:#e07b28;color:#fff;
-  font-size:15px;font-weight:800;letter-spacing:1px;
-  padding:7px 16px;border-radius:999px;margin:0 0 12px
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);
+  border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800
 }
+.upl-state{
+  background:rgba(0,0,0,.16);border-radius:999px;
+  padding:3px 12px;font-size:12.5px;font-weight:700
+}
+.upl-state.done{background:rgba(20,163,127,.92)}
+.upl-body{padding:18px 22px 22px}
 .upl .prompt{
   font-size:17px;color:#7c3f06;font-weight:800;line-height:1.85;margin:0 0 14px
 }
@@ -279,6 +294,28 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
   position:absolute;top:8px;right:8px;
   background:rgba(15,30,60,.72);color:#fff;border:0;border-radius:999px;
   padding:4px 11px;font-size:12px;cursor:pointer
+}
+/* 上传区（大点击热区） */
+.upl-zone{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  border:2.5px dashed rgba(224,123,40,.65);border-radius:14px;
+  background:rgba(255,255,255,.55);padding:22px 16px;cursor:pointer;
+  transition:transform .15s, box-shadow .15s, background .15s
+}
+.upl-zone:hover{transform:translateY(-2px);background:rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(224,123,40,.18)}
+.upl-zone:active{transform:scale(.99)}
+.upl-ico{font-size:42px;line-height:1}
+.upl-hint{text-align:center;line-height:1.7}
+.upl-hint b{display:block;font-size:17px;color:#7c3f06}
+.upl-hint span{font-size:13px;color:#a06a33}
+.upl-status{margin:12px 0 0;font-size:14.5px;font-weight:700;line-height:1.7;min-height:1.5em}
+.upl-status.busy{color:#2f6fb7}
+.upl-status.ok{color:#0c7a56}
+.upl-status.err{color:#b91c1c}
+.upl-done{
+  display:inline-flex;align-items:center;gap:8px;margin-top:12px;
+  background:rgba(20,163,127,.12);border:1.5px solid rgba(20,163,127,.4);
+  color:#0c7a56;font-size:14px;font-weight:800;border-radius:999px;padding:8px 16px
 }
 /* 手写任务提示（加大 · 醒目 · 加粗） */
 .hw{
@@ -698,7 +735,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
         <div class="pbranch">
           <div class="plabel">
             <span>I⁻ → I₂ 需加入：</span>
-            <select class="psel">
+            <select class="psel" data-qid="iodine-role">
               <option value="">— 请选择 —</option>
               <option>氧化剂</option>
               <option>还原剂</option>
@@ -761,13 +798,24 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 
     
     <div class="upl" data-task="iodine-oxidants">
-      <div class="upl-tag">必做 · 学习单手写 ＋ 拍照上传</div>
-      <div class="prompt">
-        请在学习单的表格中写出三种氧化剂的离子方程式，写完后把表格拍照上传。
+      <div class="upl-head">
+        <span class="upl-no">题目 1</span>
+        <span class="upl-title">三种氧化剂 · 方程式表格</span>
+        <span class="upl-tag">必做</span>
+        <span class="upl-state">未提交</span>
       </div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传方程式表格</button>
-      <div class="upl-preview"></div>
+      <div class="upl-body">
+        <div class="prompt">
+          请在学习单的表格中写出三种氧化剂的离子方程式，写完后把表格拍照上传。
+        </div>
+        <input type="file" accept="image/*" capture="environment" hidden>
+        <div class="upl-zone">
+          <div class="upl-ico">📷</div>
+          <div class="upl-hint"><b>点击拍照或从相册选择</b><span>整页入框 · 光线充足 · 字迹清晰</span></div>
+          <button class="upl-btn" type="button">📷 拍照 / 上传方程式表格</button>
+        </div>
+        <div class="upl-preview"></div>
+      </div>
     </div>
 
     <div class="warnbox">
@@ -938,11 +986,22 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     <p>若由你从苦卤提溴，<b>画出流程箭头图</b>（用<b>浓缩、氧化、提取</b>的思路）。<b class="hw-i">✍ 先在学习单上画，再拍照上传。</b></p>
 
     <div class="upl" data-task="bromine-flowchart" data-reveal="flow3d">
-      <div class="upl-tag">必做 · 学习单手写 ＋ 拍照上传</div>
-      <div class="prompt">请在学习单上画出流程箭头图（用浓缩、氧化、提取的思路），写完拍照上传。</div>
-      <input type="file" accept="image/*" capture="environment" hidden>
-      <button class="upl-btn" type="button">📷 拍照 / 上传流程图</button>
-      <div class="upl-preview"></div>
+      <div class="upl-head">
+        <span class="upl-no">题目 2</span>
+        <span class="upl-title">苦卤提溴 · 流程箭头图</span>
+        <span class="upl-tag">必做</span>
+        <span class="upl-state">未提交</span>
+      </div>
+      <div class="upl-body">
+        <div class="prompt">请在学习单上画出流程箭头图（用浓缩、氧化、提取的思路），写完拍照上传。</div>
+        <input type="file" accept="image/*" capture="environment" hidden>
+        <div class="upl-zone">
+          <div class="upl-ico">📷</div>
+          <div class="upl-hint"><b>点击拍照或从相册选择</b><span>整页入框 · 光线充足 · 字迹清晰</span></div>
+          <button class="upl-btn" type="button">📷 拍照 / 上传流程图</button>
+        </div>
+        <div class="upl-preview"></div>
+      </div>
     </div>
   </div>
 
@@ -981,7 +1040,7 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
 
 
 
-    <div class="quiz-item" data-multi="1" data-answer="1,2" data-reveal="acidMicro" data-ok="✔ 正确：酸性过强有两个问题——① H⁺ 浓度过高会腐蚀管道、塔体与泵阀，维护成本上升；② Cl₂ 的氧化性显著增强，会把 Br⁻ 进一步氧化到 BrO₃⁻（溴酸根），反而损失目标产物 Br₂。" data-no="✘ 不定项要选全：从“设备”和“产物”两方面想一想——过量的 H⁺ 会怎样？过强的氧化性会把 Br⁻ 变成什么？">
+    <div class="quiz-item" data-qid="acid-strength" data-multi="1" data-answer="1,2" data-reveal="acidMicro" data-ok="✔ 正确：酸性过强有两个问题——① H⁺ 浓度过高会腐蚀管道、塔体与泵阀，维护成本上升；② Cl₂ 的氧化性显著增强，会把 Br⁻ 进一步氧化到 BrO₃⁻（溴酸根），反而损失目标产物 Br₂。" data-no="✘ 不定项要选全：从“设备”和“产物”两方面想一想——过量的 H⁺ 会怎样？过强的氧化性会把 Br⁻ 变成什么？">
       <div class="q">酸性是不是越强越好？酸性过强会带来什么问题？（不定项）</div>
       <div class="qhint">提示：从设备和目标产物两方面想一想。</div>
       <div class="opts">
@@ -1698,6 +1757,10 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
     var income = yld * 3;
     var profit = income - cost;
     trialLastResult = {ok: allOk, yld: yld, income: income, cost: cost, profit: profit, picked: picked};
+    if (window.sendAnswer) {
+      window.sendAnswer("trial-yield", yld.toFixed(1));
+      window.sendAnswer("trial-profit", profit.toFixed(1));
+    }
 
     var box = document.getElementById("trialResult");
     box.style.display = "block";
@@ -1794,6 +1857,11 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       if (item.classList.contains('locked')) return;
       item.classList.add('locked');
       btn.style.display = 'none';
+      var letters = [];
+      opts.forEach(function(opt, oi){
+        if (chosen[oi]) { var mk = opt.querySelector('.mk'); letters.push(mk ? mk.textContent.trim() : String(oi + 1)); }
+      });
+      if (window.sendAnswer) window.sendAnswer(item.getAttribute('data-qid') || 'acid-strength', letters.join(','));
       var picked = Object.keys(chosen).map(Number).sort().join(',');
       var expect = want.slice().sort().join(',');
       opts.forEach(function(opt, oi){
@@ -1849,6 +1917,13 @@ td.num{font-family:"Consolas",monospace;font-weight:700;color:var(--blue2)}
       text += "（尚未进行试产评估）\n";
     }
     copyText(text, "试产结果已复制到剪贴板。");
+  });
+
+  /* ===== 选择结果上报（供教师端汇总） ===== */
+  document.querySelectorAll('select[data-qid]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      if (window.sendAnswer && sel.value) window.sendAnswer(sel.getAttribute('data-qid'), sel.value);
+    });
   });
 
 })();

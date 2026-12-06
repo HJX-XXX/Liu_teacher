@@ -47,31 +47,65 @@ async function preparePhoto(url) {
   return blob;
 }
 
+// 选择结果上报：每组每题保留最新选择，供教师端汇总。
+window.sendAnswer = (qid, choice) => {
+  if (!qid || !choice || !group) return;
+  fetch(apiBase + '/api/answers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ qid, group: Number(group), choice })
+  }).catch(() => {});
+};
+
 document.querySelectorAll('.upl').forEach(box => {
   const input = box.querySelector('input');
   const choose = box.querySelector('.upl-btn');
+  const zone = box.querySelector('.upl-zone');
   const preview = box.querySelector('.upl-preview');
+  const chip = box.querySelector('.upl-state');
   const discard = document.createElement('button');
   discard.type = 'button';
   discard.className = 'upl-del';
-  discard.textContent = '移除预览';
+  discard.textContent = '✕ 移除，重新拍';
+  const status = document.createElement('p');
+  status.className = 'upl-status';
+  status.setAttribute('role', 'status');
+  const send = document.createElement('button');
+  send.type = 'button';
+  send.className = 'upl-btn send-photo';
+  send.hidden = true;
+  box.append(send, status);
+  let url = '', submissionId = '', intendedGroup = '', submittedAt = '';
+  const pick = () => input.click();
+  choose.onclick = pick;
+  if (zone) zone.onclick = event => { if (!event.target.closest('.upl-btn')) pick(); };
+  const setStatus = (text, state) => {
+    status.textContent = text;
+    status.className = 'upl-status' + (state ? ' ' + state : '');
+  };
+  const showDone = () => {
+    for (const old of box.querySelectorAll('.upl-done')) old.remove();
+    const done = document.createElement('div');
+    done.className = 'upl-done';
+    done.textContent = '✔ 已提交 · 第 ' + group + ' 组' + (submittedAt ? ' · ' + submittedAt : '');
+    status.after(done);
+  };
+  const setChip = (text, done) => {
+    if (!chip) return;
+    chip.textContent = text;
+    chip.classList.toggle('done', !!done);
+  };
   discard.onclick = () => {
     URL.revokeObjectURL(url);
     url = '';
     preview.replaceChildren();
+    for (const old of box.querySelectorAll('.upl-done')) old.remove();
     send.hidden = true;
-    status.textContent = '';
+    choose.textContent = choose.dataset.label;
+    setStatus('');
+    setChip('未提交', false);
   };
-  const send = document.createElement('button');
-  const status = document.createElement('p');
-  send.type = 'button';
-  send.className = 'upl-btn send-photo';
   send.textContent = '以第 ' + group + ' 组提交';
-  send.hidden = true;
-  status.setAttribute('role', 'status');
-  box.append(send, status);
-  let url = '', submissionId = '', intendedGroup = '';
-  choose.onclick = () => input.click();
   input.onchange = () => {
     const file = input.files[0];
     if (!file) return;
@@ -87,7 +121,11 @@ document.querySelectorAll('.upl').forEach(box => {
     submissionId = '';
     input.value = '';
     send.hidden = false;
-    status.textContent = '请确认照片清晰后提交，也可以重新拍摄。';
+    for (const old of box.querySelectorAll('.upl-done')) old.remove();
+    choose.dataset.label = choose.dataset.label || choose.textContent;
+    choose.textContent = '📷 重新选择照片';
+    setStatus('请确认照片清晰后提交，也可以重新拍摄。');
+    setChip('待提交', false);
     const model = document.getElementById(box.dataset.reveal);
     if (model && model.style.display === 'none') {
       model.style.display = '';
@@ -101,7 +139,9 @@ document.querySelectorAll('.upl').forEach(box => {
     if (!group) { dialog.showModal(); return; }
     send.disabled = choose.disabled = discard.disabled = true;
     const submittedGroup = group;
-    status.textContent = '正在提交…';
+    send.textContent = '正在提交…';
+    setStatus('正在上传照片，请稍候…', 'busy');
+    setChip('提交中…', false);
     try {
       if (!submissionId || intendedGroup !== submittedGroup) {
         submissionId = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
@@ -113,10 +153,17 @@ document.querySelectorAll('.upl').forEach(box => {
       if (!response.ok) throw new Error('上传失败，请重试');
       const receipt = await response.json();
       if (receipt.id !== submissionId) throw new Error('未收到提交回执，请重试');
-      status.textContent = '第 ' + submittedGroup + ' 组已提交，老师可以查看。';
+      submittedAt = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      setStatus('第 ' + submittedGroup + ' 组已提交，老师可以查看。如需更换照片，点下方按钮重新上传即可覆盖。', 'ok');
+      setChip('✔ 已提交', true);
+      showDone();
       send.hidden = true;
     } catch (err) {
-      status.textContent = '未确认提交成功。请检查网络后重试，或重新选择照片。';
-    } finally { send.disabled = choose.disabled = discard.disabled = false; }
+      setStatus('未确认提交成功。请检查网络后重试，或重新选择照片。', 'err');
+      setChip('提交失败', false);
+    } finally {
+      send.disabled = choose.disabled = discard.disabled = false;
+      send.textContent = '以第 ' + group + ' 组提交';
+    }
   };
 });

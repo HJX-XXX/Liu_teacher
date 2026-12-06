@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>教师端 · 海洋资源学习工坊</title>
+<title>教师专用管理端 · 海洋资源学习工坊</title>
 <style>
 *{box-sizing:border-box}body{background:#eef4f3;color:#153e41;font:16px/1.55 system-ui,sans-serif;margin:0}header{background:#143f47;color:white;padding:20px max(5vw,16px)}header small{color:#abd4d2}h1{margin:4px 0;font-size:clamp(24px,5vw,34px)}main{max-width:1180px;margin:28px auto;padding:0 18px}.panel,figure{background:white;border:1px solid #cddedb;border-radius:12px;padding:18px}form{max-width:400px}label,input{display:block}input,button{font:inherit;border:1px solid #abc4c0;border-radius:7px;padding:8px 13px}input{margin:8px 0 14px;width:100%}button{cursor:pointer;background:#146965;color:white}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}figure{margin:0;padding:12px}figure img{background:#edf2f2;width:100%;height:175px;object-fit:contain;border-radius:6px}figcaption span,time{display:block}time{font-size:13px;color:#4b6868}#message{min-height:1.5em}
 .bar,.photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.photo-actions{justify-content:space-between;margin-top:12px}.photo-actions label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.photo-actions input{width:18px;height:18px;margin:0;accent-color:#146965}.delete{background:white;color:#983c30;border-color:#ccaba6}.delete:disabled{opacity:.45;cursor:default}.bar #count{margin-right:auto}#result:empty{display:none}
 </style></head>
-<body><header><small>海洋资源学习工坊</small><h1>教师端</h1></header><main>
+<body><header><small>海洋资源学习工坊</small><h1>教师专用管理端</h1></header><main>
 <form class="panel" hidden><label for="password">教师密码</label><input id="password" type="password" autocomplete="current-password" required><button>登录</button></form>
 <div id="board" hidden><div class="bar"><strong id="count"></strong><button id="delete-selected" class="delete" disabled>删除所选照片</button><button id="logout">退出登录</button></div><p id="result" role="status"></p></div>
 <p id="message" role="status"></p><div class="gallery"></div></main>
@@ -136,7 +136,7 @@ async function startTeacherPage() {
         location.replace(new URL('/teacher', server).href);
         return;
       }
-      message.textContent = '公网收图服务尚未接入。请在运行课堂服务的电脑上打开本机教师端。';
+      message.textContent = '公网收图服务尚未接入。请在运行课堂服务的电脑上打开本机教师专用管理端。';
     } catch {
       message.textContent = '无法读取课堂服务器地址。请联系部署人员检查学生页中的 workshop-api 配置。';
     }

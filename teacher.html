@@ -58,35 +58,37 @@ const QUESTIONS = [
     options:[['A','只是多用一点硫酸，没有别的的影响'], ['B','会腐蚀设备'], ['C','还可能把 Br⁻ 进一步氧化，损失 Br₂'], ['D','会让 Br₂ 的溶解度增大，便于提取']],
     answer:['B','C'] },
   { qid:'iodine-role', title:'提碘 · I⁻ → I₂ 需加入的物质类型', where:'提碘 · 氧化剂选择',
-    options:[['氧化剂','氧化剂'], ['还原剂','还原剂']], answer:['氧化剂'] },
-  { qid:'exp-h2o2', title:'氧化剂实验 · 10% H₂O₂', where:'提碘 · 三种氧化剂对比',
-    fields:[
-      {qid:'exp-h2o2-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['是']},
-      {qid:'exp-h2o2-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
-    ]},
-  { qid:'exp-cl2', title:'氧化剂实验 · 新制氯水', where:'提碘 · 三种氧化剂对比',
-    fields:[
-      {qid:'exp-cl2-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['是']},
-      {qid:'exp-cl2-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
-    ]},
-  { qid:'exp-kmno4', title:'氧化剂实验 · 0.005 mol/L KMnO₄', where:'提碘 · 三种氧化剂对比',
-    fields:[
-      {qid:'exp-kmno4-blue', label:'是否变蓝', options:[['是','是'], ['否','否']], answer:['否']},
-      {qid:'exp-kmno4-time', label:'出现蓝色用时', options:[['快','快'], ['中','中'], ['慢','慢']], answer:[]}
-    ]},
-  { qid:'trial-ph', title:'厂长试炼 · 酸化 pH', where:'厂长试炼 · 工艺条件',
-    options:[['1.0','pH 1.0'], ['3.5','pH 3.5'], ['7','pH 7'], ['9','pH 9']], answer:['3.5'] },
-  { qid:'trial-cl2', title:'厂长试炼 · Cl₂ 用量（理论量倍数）', where:'厂长试炼 · 工艺条件',
-    options:[['0.5','0.5 倍'], ['1.1','1.1 倍'], ['2.0','2.0 倍'], ['3.0','3.0 倍']], answer:['1.1'] },
-  { qid:'trial-gas', title:'厂长试炼 · 气液比（空气 : 卤水）', where:'厂长试炼 · 工艺条件',
-    options:[['30','30 : 1'], ['80','80 : 1'], ['150','150 : 1'], ['300','300 : 1']], answer:['150'] },
-  { qid:'trial-abs', title:'厂长试炼 · 吸收剂', where:'厂长试炼 · 工艺条件',
-    options:[['so2','SO₂ 水溶液'], ['na2co3','纯碱溶液'], ['direct','直接蒸馏']], answer:['so2'] },
-  { qid:'trial-temp', title:'厂长试炼 · 蒸馏温度（溴沸点 58.8 °C）', where:'厂长试炼 · 工艺条件',
-    options:[['60','60 °C'], ['85','85 °C'], ['100','100 °C'], ['115','115 °C']], answer:['85'] },
-  { qid:'trial-store', title:'厂长试炼 · 储存方式', where:'厂长试炼 · 工艺条件',
-    options:[['open','敞口放置'], ['seal','水封＋玻璃塞＋棕色瓶'], ['rubber','橡胶塞密封'], ['iron','铁罐常温']], answer:['seal'] }
+    options:[['氧化剂','氧化剂'], ['还原剂','还原剂']], answer:['氧化剂'] }
 ];
+
+function renderTrialCard(byQid) {
+  const yields = new Map(), profits = new Map();
+  for (const r of byQid.get('trial-yield') || []) yields.set(r.group, r.choice);
+  for (const r of byQid.get('trial-profit') || []) profits.set(r.group, r.choice);
+  const groups = [...new Set([...yields.keys(), ...profits.keys()])].sort((a, b) => a - b);
+  const card = document.createElement('section'); card.className = 'tally';
+  const h3 = document.createElement('h3'); h3.textContent = '厂长试炼 · 试产结果（产量 / 利润）';
+  const meta = document.createElement('p'); meta.className = 'meta';
+  meta.textContent = '厂长试炼 · 每组最新一次试产 · 已上传 ' + groups.length + ' 组';
+  card.append(h3, meta);
+  if (!groups.length) {
+    const note = document.createElement('p'); note.className = 'empty-note';
+    note.textContent = '等待学生完成试产后上传结果。';
+    card.append(note);
+    return card;
+  }
+  for (const g of groups) {
+    const row = document.createElement('div'); row.className = 'trial-row';
+    const who = document.createElement('b'); who.textContent = '第 ' + g + ' 组';
+    const y = document.createElement('span');
+    y.innerHTML = '产量 <b>' + (yields.has(g) ? yields.get(g) + ' t' : '—') + '</b>';
+    const pr = document.createElement('span');
+    pr.innerHTML = '利润 <b>' + (profits.has(g) ? profits.get(g) + ' 万元' : '—') + '</b>';
+    row.append(who, y, pr);
+    card.append(row);
+  }
+  return card;
+}
 
 function renderBar(parent, optionList, answerKeys, answerCounts) {
   const max = Math.max(1, ...optionList.map(([k]) => answerCounts[k] ? answerCounts[k].count : 0));

@@ -38,7 +38,8 @@ const tasks = {
 };
 const staticFiles = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/3d-embed.html', '3d-embed.html'],
-  ['/student.js', 'student.js'], ['/teacher', 'teacher.html'], ['/teacher.html', 'teacher.html']
+  ['/student.js', 'student.js'], ['/teacher', 'teacher/index.html'],
+  ['/teacher/', 'teacher/index.html'], ['/teacher.html', 'teacher/index.html']
 ]);
 const digest = value => createHash('sha256').update(value).digest();
 const password = digest(process.env.TEACHER_PASSWORD || '1206');
@@ -72,13 +73,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     const origin = req.headers.origin;
-    const crossPost = (pathname === '/api/photos' || pathname === '/api/answers') && ['POST','OPTIONS'].includes(req.method);
-    if (origin && crossPost) {
-      if (origin !== process.env.STUDENT_ORIGIN && new URL(origin).host !== req.headers.host) fail(403, '来源未开放');
+    const pagesOrigin = process.env.STUDENT_ORIGIN || 'https://hjx-xxx.github.io';
+    const pagesRequest = origin === pagesOrigin;
+    if (origin && pathname.startsWith('/api/')) {
+      if (!pagesRequest && new URL(origin).host !== req.headers.host) fail(403, '来源未开放');
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       if (req.method === 'OPTIONS') {
-        res.writeHead(204, { 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' });
+        res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' });
         return res.end();
       }
     }
@@ -112,6 +114,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
     const cookie = (req.headers.cookie || '').match(/(?:^|;\s*)teacher=([a-f0-9]{64})(?:;|$)/)?.[1];
+    const session = pagesRequest ? req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] : cookie;
     const cookieFlags = '; Path=/; HttpOnly; SameSite=Strict' + (process.env.COOKIE_SECURE === '1' ? '; Secure' : '');
     if (req.method === 'POST' && pathname === '/api/login') {
       const ip = req.socket.remoteAddress;
@@ -126,17 +129,18 @@ const server = http.createServer(async (req, res) => {
       attempts.delete(ip);
       const token = randomBytes(32).toString('hex');
       sessions.set(token, Date.now() + 8 * 3600000);
+      if (pagesRequest) return json(res, 200, { ok: true, token });
       res.setHeader('Set-Cookie', 'teacher=' + token + '; Max-Age=28800' + cookieFlags);
       return json(res, 200, { ok: true });
     }
     if (req.method === 'POST' && pathname === '/api/logout') {
-      sessions.delete(cookie);
+      sessions.delete(session);
       res.setHeader('Set-Cookie', 'teacher=; Max-Age=0' + cookieFlags);
       return json(res, 200, { ok: true });
     }
     const deletingPhotos = req.method === 'DELETE' && pathname === '/api/photos';
     if (deletingPhotos || (req.method === 'GET' && (pathname === '/api/photos' || pathname.startsWith('/api/photos/')))) {
-      if (!(sessions.get(cookie) > Date.now())) fail(401, '请登录');
+      if (!(sessions.get(session) > Date.now())) fail(401, '请登录');
       if (deletingPhotos) {
         if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, '需要 JSON 格式');
         const payload = await body(req, 1024 * 1024);
@@ -154,7 +158,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(row.image);
     }
     if (pathname === '/api/answers' && (req.method === 'GET' || req.method === 'DELETE')) {
-      if (!(sessions.get(cookie) > Date.now())) fail(401, '请登录');
+      if (!(sessions.get(session) > Date.now())) fail(401, '请登录');
       if (req.method === 'DELETE') return json(res, 200, { cleared: clearAnswers.run().changes });
       return json(res, 200, listAnswers.all());
     }

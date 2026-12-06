@@ -22,5 +22,5 @@ PORT=8080 DATA_DIR=/srv/workshop-data COOKIE_SECURE=1 node server.mjs
 
 ## 保留 GitHub Pages 学生网址
 
-将学生页 `index.html` 中 `meta[name="workshop-api"]` 的 `content` 填成虚拟机的 HTTPS 服务根地址，并把 `index.html`、`student.js` 和 `3d-embed.html` 发布到原 GitHub Pages。后端设置 `STUDENT_ORIGIN=https://hjx-xxx.github.io`。网关需允许 POST、OPTIONS 和至少 6 MiB 请求体。教师直接访问虚拟机 HTTPS 域名下的 `/teacher`，数据库目录只供后端使用。
+将学生页 `index.html` 中 `meta[name="workshop-api"]` 的 `content` 填成虚拟机的 HTTPS 服务根地址，并把 `index.html`、`student.js` 和 `3d-embed.html` 发布到原 GitHub Pages。后端设置 `STUDENT_ORIGIN=https://hjx-xxx.github.io`。网关需允许 POST、OPTIONS 和至少 6 MiB 请求体。公网教师页面位于 GitHub Pages 的 `/Liu_teacher/teacher/`，从学生页配置中读取课堂 API 地址。将 `teacher/` 一同发布，并在虚拟机更新运行本版本的 `server.mjs`，网关需转发 GET、POST、DELETE、OPTIONS 以及 Authorization 请求头。本机同源教师端仍使用 Cookie，公网教师页的登录凭证仅保存在页面内存中。
 

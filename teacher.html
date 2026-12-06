@@ -23,9 +23,19 @@
 .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2f9e8f,#146965);border-radius:999px;min-width:2px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips span{font-size:11px;background:#eef4f3;border:1px solid #cddedb;border-radius:999px;padding:2px 8px;color:#2c5c60}
+.trial-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 12px;margin:6px 0;border-radius:9px;background:#f4f8f7;font-size:13.5px}
+.trial-row b{color:#153e41}
+.trial-row span b{color:#146965}
 .photo-group{margin:20px 0}
 .photo-group h3{font-size:16px;margin:0 0 10px}
 .photo-group h3 span{font-size:12.5px;font-weight:600;color:#4b6868;margin-left:8px}
+.collect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;align-items:start}
+.collect{background:#fff;border:1px solid #cddedb;border-radius:14px;padding:16px}
+.collect-head{display:flex;align-items:center;gap:10px}
+.collect-head h3{margin:0;font-size:17px}
+.collect-count{margin-left:auto;font-size:13px;font-weight:800;color:#146965;background:#eef4f3;border-radius:999px;padding:3px 12px}
+.collect-sub{font-size:12.5px;color:#4b6868;margin:6px 0 12px}
+.collect .gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr))}
 .empty-note{color:#4b6868;font-size:14px}
 </style></head>
 <body><header><small>海洋资源学习工坊</small><h1>教师专用管理端</h1></header><main>
@@ -34,11 +44,11 @@
   <div class="bar"><strong id="count"></strong><button id="clear-answers" class="delete">清空答题数据</button><button id="delete-selected" class="delete" disabled>删除所选照片</button><button id="logout">退出登录</button></div>
   <p id="result" role="status"></p>
   <h2 class="section-title">选择结果汇总</h2>
-  <p class="section-note">每道题一个汇总卡：横条为各选项被选人数，下方标注具体是哪些组。学生改动选择后以最后一次为准。</p>
+  <p class="section-note">选择题每题一张汇总卡（横条为选择各选项的组数，标注具体是哪些组）；厂长试炼按组列出产量与利润。学生改动后以最后一次为准。</p>
   <div id="tally" class="tally-grid"></div>
   <h2 class="section-title">学生上传照片</h2>
-  <p class="section-note">按题目分组展示，点图片可查看原图。</p>
-  <div id="photos"></div>
+  <p class="section-note">与学生端两道拍照题对应的两个独立收集模块，点图片可查看原图。</p>
+  <div id="photos" class="collect-grid"></div>
 </div>
 <p id="message" role="status"></p></main>
 <script>
@@ -57,8 +67,10 @@ const QUESTIONS = [
     multi:true,
     options:[['A','只是多用一点硫酸，没有别的的影响'], ['B','会腐蚀设备'], ['C','还可能把 Br⁻ 进一步氧化，损失 Br₂'], ['D','会让 Br₂ 的溶解度增大，便于提取']],
     answer:['B','C'] },
-  { qid:'iodine-role', title:'提碘 · I⁻ → I₂ 需加入的物质类型', where:'提碘 · 氧化剂选择',
-    options:[['氧化剂','氧化剂'], ['还原剂','还原剂']], answer:['氧化剂'] }
+  { qid:'iodine-agent', title:'提碘 · 选出可将 I⁻ 转化为 I₂ 的物质（不定项）', where:'提碘 · 氧化剂选择',
+    multi:true,
+    options:[['A','KMnO₄'], ['B','Cl₂'], ['C','Fe粉'], ['D','Na₂SO₃溶液'], ['E','H₂S'], ['F','H₂O₂']],
+    answer:['A','B','F'] }
 ];
 
 function renderTrialCard(byQid) {
@@ -81,9 +93,11 @@ function renderTrialCard(byQid) {
     const row = document.createElement('div'); row.className = 'trial-row';
     const who = document.createElement('b'); who.textContent = '第 ' + g + ' 组';
     const y = document.createElement('span');
-    y.innerHTML = '产量 <b>' + (yields.has(g) ? yields.get(g) + ' t' : '—') + '</b>';
+    const yieldValue = document.createElement('b'); yieldValue.textContent = yields.has(g) ? yields.get(g) + ' t' : '—';
+    y.append('产量 ', yieldValue);
     const pr = document.createElement('span');
-    pr.innerHTML = '利润 <b>' + (profits.has(g) ? profits.get(g) + ' 万元' : '—') + '</b>';
+    const profitValue = document.createElement('b'); profitValue.textContent = profits.has(g) ? profits.get(g) + ' 万元' : '—';
+    pr.append('利润 ', profitValue);
     row.append(who, y, pr);
     card.append(row);
   }
@@ -99,7 +113,7 @@ function renderBar(parent, optionList, answerKeys, answerCounts) {
     const mark = document.createElement('span'); mark.className = 'opt-key' + (answerKeys.includes(key) ? ' right' : '');
     mark.textContent = 'ABCDEFGH'[idx] || String(idx + 1);
     const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = label;
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = info.count + ' 人';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = info.count + ' 组';
     top.append(mark, txt, n);
     if (answerKeys.includes(key)) {
       const tag = document.createElement('span'); tag.className = 'tag-right'; tag.textContent = '参考答案';
@@ -109,7 +123,7 @@ function renderBar(parent, optionList, answerKeys, answerCounts) {
     const fill = document.createElement('i'); fill.style.width = Math.round(info.count / max * 100) + '%';
     bar.append(fill);
     row.append(top, bar);
-    if (info.groups.length) {
+    if (info.count) {
       const chips = document.createElement('div'); chips.className = 'chips';
       for (const g of [...info.groups].sort((a, b) => a - b)) {
         const chip = document.createElement('span'); chip.textContent = '第 ' + g + ' 组'; chips.append(chip);
@@ -126,7 +140,7 @@ function renderTally(rows) {
     if (!byQid.has(row.qid)) byQid.set(row.qid, []);
     byQid.get(row.qid).push(row);
   }
-  tally.replaceChildren(...QUESTIONS.map(q => {
+  const cards = QUESTIONS.map(q => {
     const card = document.createElement('section'); card.className = 'tally';
     const h3 = document.createElement('h3'); h3.textContent = q.title;
     const meta = document.createElement('p'); meta.className = 'meta';
@@ -140,7 +154,7 @@ function renderTally(rows) {
         const fl = document.createElement('div'); fl.className = 'field-label'; fl.textContent = f.label;
         card.append(fl);
       }
-      const counts = {};
+      const counts = Object.create(null);
       for (const r of byQid.get(f.qid) || []) {
         const keys = q.multi ? r.choice.split(',') : [r.choice];
         for (const key of keys) {
@@ -153,7 +167,59 @@ function renderTally(rows) {
       renderBar(card, f.options, f.answer || [], counts);
     }
     return card;
-  }));
+  });
+  cards.push(renderTrialCard(byQid));
+  tally.replaceChildren(...cards);
+}
+
+const COLLECTIONS = [
+  { match: '三种氧化剂 · 方程式表格', title: '📐 离子方程式收集', sub: '任务：三种氧化剂 · 方程式表格' },
+  { match: '苦卤提溴 · 流程箭头图', title: '🔀 流程图收集', sub: '任务：苦卤提溴 · 流程箭头图' }
+];
+
+function photoCard(row) {
+  const card = document.createElement('figure'), caption = document.createElement('figcaption');
+  const group = document.createElement('b'), when = document.createElement('time');
+  group.textContent = '第 ' + row.group + ' 组';
+  when.textContent = new Date(row.created).toLocaleString('zh-CN');
+  const link = document.createElement('a'), img = new Image();
+  link.href = '/api/photos/' + row.id; link.target = '_blank'; link.rel = 'noopener';
+  img.src = link.href; img.loading = 'lazy'; img.alt = group.textContent + ' · ' + row.task;
+  const actions = document.createElement('div'), label = document.createElement('label');
+  const checkbox = document.createElement('input'), remove = document.createElement('button');
+  actions.className = 'photo-actions'; card.dataset.id = row.id;
+  checkbox.type = 'checkbox'; checkbox.checked = selected.has(row.id);
+  checkbox.onchange = () => {
+    if (checkbox.checked) selected.add(row.id); else selected.delete(row.id);
+    updateSelection();
+  };
+  label.append(checkbox, '选择');
+  remove.className = 'delete'; remove.textContent = '删除';
+  remove.onclick = () => removePhotos([row.id], group.textContent + '的「' + row.task + '」这张照片');
+  actions.append(label, remove);
+  link.append(img); caption.append(group, when); card.append(link, caption, actions);
+  return card;
+}
+
+function buildCollectModule(title, sub, list) {
+  const sec = document.createElement('section'); sec.className = 'collect';
+  const head = document.createElement('div'); head.className = 'collect-head';
+  const h3 = document.createElement('h3'); h3.textContent = title;
+  const count = document.createElement('span'); count.className = 'collect-count';
+  count.textContent = list.length + ' 张';
+  head.append(h3, count);
+  const subEl = document.createElement('p'); subEl.className = 'collect-sub'; subEl.textContent = sub;
+  sec.append(head, subEl);
+  if (!list.length) {
+    const note = document.createElement('p'); note.className = 'empty-note';
+    note.textContent = '等待学生上传。';
+    sec.append(note);
+  } else {
+    const grid = document.createElement('div'); grid.className = 'gallery';
+    grid.append(...list.map(photoCard));
+    sec.append(grid);
+  }
+  return sec;
 }
 
 function renderPhotos(rows) {
@@ -162,44 +228,13 @@ function renderPhotos(rows) {
     if (!byTask.has(row.task)) byTask.set(row.task, []);
     byTask.get(row.task).push(row);
   }
-  if (!rows.length) {
-    const note = document.createElement('p'); note.className = 'empty-note';
-    note.textContent = '等待学生提交照片。';
-    photos.replaceChildren(note);
-    return;
-  }
-  photos.replaceChildren(...[...byTask.entries()].map(([task, list]) => {
-    const section = document.createElement('section'); section.className = 'photo-group';
-    const h3 = document.createElement('h3');
-    h3.textContent = task;
-    const n = document.createElement('span'); n.textContent = list.length + ' 张';
-    h3.append(n);
-    const grid = document.createElement('div'); grid.className = 'gallery';
-    grid.append(...list.map(row => {
-      const card = document.createElement('figure'), caption = document.createElement('figcaption');
-      const group = document.createElement('b'), when = document.createElement('time');
-      group.textContent = '第 ' + row.group + ' 组';
-      when.textContent = new Date(row.created).toLocaleString('zh-CN');
-      const link = document.createElement('a'), img = new Image();
-      link.href = '/api/photos/' + row.id; link.target = '_blank'; link.rel = 'noopener';
-      img.src = link.href; img.loading = 'lazy'; img.alt = group.textContent + ' · ' + row.task;
-      const actions = document.createElement('div'), label = document.createElement('label');
-      const checkbox = document.createElement('input'), remove = document.createElement('button');
-      actions.className = 'photo-actions'; card.dataset.id = row.id;
-      checkbox.type = 'checkbox'; checkbox.checked = selected.has(row.id);
-      checkbox.onchange = () => {
-        if (checkbox.checked) selected.add(row.id); else selected.delete(row.id);
-        updateSelection();
-      };
-      label.append(checkbox, '选择');
-      remove.className = 'delete'; remove.textContent = '删除';
-      remove.onclick = () => removePhotos([row.id], group.textContent + '的「' + row.task + '」这张照片');
-      actions.append(label, remove);
-      link.append(img); caption.append(group, when); card.append(link, caption, actions); return card;
-    }));
-    section.append(h3, grid);
-    return section;
-  }));
+  const modules = COLLECTIONS.map(c => {
+    const list = byTask.get(c.match) || [];
+    byTask.delete(c.match);
+    return buildCollectModule(c.title, c.sub, list);
+  });
+  for (const [task, list] of byTask) modules.push(buildCollectModule(task, '任务：' + task, list));
+  photos.replaceChildren(...modules);
 }
 
 function updateSelection() {
@@ -220,11 +255,7 @@ async function removePhotos(ids, description) {
     const { deleted } = await res.json();
     const removed = new Set(ids);
     for (const id of removed) selected.delete(id);
-    for (const card of photos.querySelectorAll('figure')) if (removed.has(card.dataset.id)) {
-      card.remove();
-      const section = card.closest('.photo-group');
-      if (section && !section.querySelector('figure')) section.remove();
-    }
+    for (const card of photos.querySelectorAll('figure')) if (removed.has(card.dataset.id)) card.remove();
     document.querySelector('#count').textContent = '已收到 ' + photos.querySelectorAll('figure').length + ' 张照片';
     signature = null;
     result.textContent = deleted ? '已删除 ' + deleted + ' 张照片。' : '所选照片已被删除。';

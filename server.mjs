@@ -27,7 +27,7 @@ const upsertAnswer = db.prepare(`INSERT INTO answers (qid, grp, choice, updated)
 const listAnswers = db.prepare('SELECT qid, grp AS "group", choice, updated FROM answers ORDER BY qid, grp');
 const clearAnswers = db.prepare('DELETE FROM answers');
 const questionIds = new Set([
-  'acid-strength', 'iodine-role', 'trial-yield', 'trial-profit'
+  'acid-strength', 'iodine-role', 'iodine-agent', 'trial-yield', 'trial-profit'
 ]);
 const tasks = {
   'bromine-flowchart': '苦卤提溴 · 流程箭头图',
